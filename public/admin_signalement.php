@@ -22,8 +22,8 @@ if (isset($_POST['supprimer']) && isset($_POST['id_signalement'])) {
 $recherche = $_GET['recherche'] ?? '';
 
 
-$sql = "SELECT s.id_signalement, s.titre, s.contenu, s.date,
-               a.nom , c.nom 
+$sql = "SELECT s.id_signalement, s.titre, s.contenu, s.date AS date_signalement,
+               a.nom AS nom_auteur, c.nom AS nom_signale
         FROM signalement s
         INNER JOIN utilisateur a ON s.ref_signalant = a.id_utilisateur
         INNER JOIN utilisateur c ON s.ref_signale = c.id_utilisateur
