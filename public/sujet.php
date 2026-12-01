@@ -18,12 +18,12 @@ if(!isset($_SESSION['nom']) || !isset($_SESSION['prenom'])){
 $id_post = $_GET['id'];
 $ref_utilisateur = $_SESSION['id_utilisateur'];
 
-// Récupère le sujet avec les infos de son auteur (pseudo et rôle)
+
 $connexion = $connexionBdd->prepare("SELECT v.*, p.* FROM post AS p INNER JOIN v_utilisateurwithrole AS v ON p.ref_utilisateur = v.id_utilisateur WHERE p.id_post = :id");
 $connexion->execute(["id" => $id_post]);
 $sujet = $connexion->fetch(PDO::FETCH_ASSOC);
 
-// Traitement de la soumission d'une réponse
+
 if(isset($_POST['submit_btn'])){
     $contenu = $_POST['contenu'];
     $date    = date('Y-m-d');
@@ -38,8 +38,6 @@ if(isset($_POST['submit_btn'])){
     header("Location: sujet.php?id=$id_post");
     exit();
 }
-
-// Récupère toutes les réponses du sujet triées du plus ancien au plus récent
 $stmt2 = $connexionBdd->prepare(" SELECT r.*, u.nom FROM reponse AS r INNER JOIN utilisateur  AS  u ON r.ref_utilisateur = u.id_utilisateur WHERE r.ref_post = :id ORDER BY r.datetime_reponse ASC");
 $stmt2->execute(["id" => $id_post]);
 $reponses = $stmt2->fetchAll(PDO::FETCH_ASSOC);
