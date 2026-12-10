@@ -4,8 +4,7 @@ Class OffreUtilisateur{
 
     private $id_offre;
     private $id_utilisateur;
-
-    private $est_orga;          // 1 = a postulé, 2 = gère l'offre
+    private $est_orga;
     private $motivation;
 
     /**
