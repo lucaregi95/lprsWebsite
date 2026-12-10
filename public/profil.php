@@ -1,6 +1,7 @@
 <?php
 session_start();
-
+ini_set('display_errors', 5);
+error_reporting(E_ALL);
 require_once "../bdd/bdd.php";
 require_once "../src/model/Utilisateur.php";
 require_once "../src/model/Etudiant.php";
@@ -11,9 +12,11 @@ require_once "../src/repository/ProfesseurRepository.php";
 require_once "../src/repository/EtudiantRepository.php";
 require_once "../src/repository/AlumniRepository.php";
 require_once "../src/repository/PromotionRepository.php";
+require_once "../src/repository/PartenaireRepository.php";
 require_once "../src/model/Promotion.php";
 require_once "../src/repository/FormationRepository.php";
 require_once "../src/model/Formation.php";
+require_once "../src/model/Partenaire.php";
 
 
 if (!isset($_SESSION['id_utilisateur'])) {
@@ -46,6 +49,8 @@ switch ($_SESSION['role']) {
     case 'professeur' :
         $infos = (new ProfesseurRepository())->getProfesseur($id_utilisateur);
         break;
+    case 'partenaire':
+        $infos = (new PartenaireRepository())->getPartenaire($id_utilisateur);
 }
 ?>
 <!DOCTYPE html>
@@ -63,118 +68,122 @@ switch ($_SESSION['role']) {
 </head>
 <main>
 
-<div class="profil-layout">
+    <div class="profil-layout">
 
-    <aside class="profil-sidebar">
-        <div class="profil-logo"><a class="brand" href="accueil.php">
-                <img class="logo-profil" src="img/logo.png">
-            </a>
-        </div>
-        <a href="accueil.php">
-            Accueil
-        </a>
-        <a href="evenement.php">
-            Évènement
-        </a>
-        <a href="forum.php">
-            Forum
-        </a>
-        <a href="offre.php">
-            Offre
-        </a>
-    </aside>
-
-    <div class="profil-main">
-
-        <div class="profil-top">
-            <div class="d-flex align-items-center gap-2">
-                <i class="bi bi-person-circle"></i>
-                <div>
-                    <?= htmlspecialchars($infos->getPrenom() . ' ' . $infos->getNom()) ?>
-                </div>
+        <aside class="profil-sidebar">
+            <div class="profil-logo"><a class="brand" href="accueil.php">
+                    <img class="logo-profil" src="img/logo.png">
+                </a>
             </div>
-            <a class="nav-link" href="deconnexion.php">
-                Déconnexion
+            <a href="accueil.php">
+                Accueil
             </a>
-        </div>
+            <a href="evenement.php">
+                Évènement
+            </a>
+            <a href="forum.php">
+                Forum
+            </a>
+            <a href="offre.php">
+                Offre
+            </a>
+        </aside>
 
-        <div class="profil-box">
-            <form method="POST" action="../src/traitement/modifierProfil.php">
-                <div class="col-lg-9">
-                    <div class="box_profil mb-4">
-                        <h6>
-                            Informations personnelles
-                        </h6>
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label class="form-label small-t">
-                                    Prénom
-                                </label>
-                                <input class="form-control form-control-sm" type="text" name='prenom'value="<?= htmlspecialchars($infos->getPrenom(), ENT_QUOTES); ?>"/>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label small-t">
-                                    Nom
-                                </label>
-                                <input class="form-control form-control-sm" type="text"  name='nom' value="<?= htmlspecialchars($infos->getNom(), ENT_QUOTES); ?>"/>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label small-t">
-                                    Adresse e-mail
-                                </label>
-                                <input class="form-control form-control-sm" type="email" name="email" value="<?= htmlspecialchars($infos->getEmail(), ENT_QUOTES); ?>" />
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label small-t">
-                                    role
-                                </label>
-                                <input class="form-control form-control-sm" type="role" name="role" value="<?= $_SESSION['role'] ?>"   readonly />
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label small-t">
-                                    Date d'inscription
-                                </label>
-                                <input class="form-control form-control-sm" type="text" name="date_inscription" value="<?= $infos->getDateInscription()  ?>"   readonly />
-                            </div>
-                        </div>
-                        <h6 class="mt-4">
-                            Mon parcours (étudiant)
-                        </h6>
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label class="form-label small-t" for="classe">Formation</label>
-                                <input class="form-control form-control-sm" type="text" id="classe"
-                                       value="<?= htmlspecialchars((string) $nomFormation, ENT_QUOTES) ?>" readonly/>
-                            </div>
+        <div class="profil-main">
 
-                            <div class="col-md-6">
-                                <label class="form-label small-t" for="promotion">Promotion</label>
-                                <input class="form-control form-control-sm" type="text" id="promotion"
-                                       value="<?= htmlspecialchars((string) $nomPromotion, ENT_QUOTES) ?>" readonly/>
-                            </div>
-
-                            <div class="col-md-6">
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label small-t">
-                                    CV
-                                </label>
-                                <input class="form-control form-control-sm" type="file"/>
-                            </div>
-                        </div>
-                        <div class="text-end mt-3">
-                            <button type="submit" class="btn btn-primary">
-                                Enregistrer les modifications
-                            </button>
-                        </div>
+            <div class="profil-top">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-person-circle"></i>
+                    <div>
+                        <?php
+                        if ($_SESSION['role'] == 'partenaire') {
+                            echo $infos->getPosteOccupe();
+                        }else
+                            echo htmlspecialchars($infos->getPrenom() . ' ' . $infos->getNom()) ?>
                     </div>
-                    <input type="hidden" name="id_utilisateur" value="<?= $_SESSION['id_utilisateur'] ?>"/>
-                    <input type="hidden" name="role" value="<?= $_SESSION['role'] ?>'"/>
-            </form>
-        </div>
+                </div>
+                <a class="nav-link" href="deconnexion.php">
+                    Déconnexion
+                </a>
+            </div>
 
+            <div class="profil-box">
+                <form method="POST" action="../src/traitement/modifierProfil.php">
+                    <div class="col-lg-9">
+                        <div class="box_profil mb-4">
+                            <h6>
+                                Informations personnelles
+                            </h6>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small-t">
+                                        Prénom
+                                    </label>
+                                    <input class="form-control form-control-sm" type="text" name='prenom' value="<?= htmlspecialchars($infos->getPrenom(), ENT_QUOTES); ?>"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small-t">
+                                        Nom
+                                    </label>
+                                    <input class="form-control form-control-sm" type="text"  name='nom' value="<?= htmlspecialchars($infos->getNom(), ENT_QUOTES); ?>"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small-t">
+                                        Adresse e-mail
+                                    </label>
+                                    <input class="form-control form-control-sm" type="email" name="email" value="<?= htmlspecialchars($infos->getEmail(), ENT_QUOTES); ?>" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small-t">
+                                        role
+                                    </label>
+                                    <input class="form-control form-control-sm" type="role" name="role" value="<?= $_SESSION['role'] ?>"   readonly />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small-t">
+                                        Date d'inscription
+                                    </label>
+                                    <input class="form-control form-control-sm" type="text" name="date_inscription" value="<?= $infos->getDateInscription()  ?>"   readonly />
+                                </div>
+                            </div>
+                            <h6 class="mt-4">
+                                Mon parcours (étudiant)
+                            </h6>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small-t" for="classe">Formation</label>
+                                    <input class="form-control form-control-sm" type="text" id="classe"
+                                           value="<?= htmlspecialchars((string) $nomFormation, ENT_QUOTES) ?>" readonly/>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label small-t" for="promotion">Promotion</label>
+                                    <input class="form-control form-control-sm" type="text" id="promotion"
+                                           value="<?= htmlspecialchars((string) $nomPromotion, ENT_QUOTES) ?>" readonly/>
+                                </div>
+
+                                <div class="col-md-6">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small-t">
+                                        CV
+                                    </label>
+                                    <input class="form-control form-control-sm" type="file"/>
+                                </div>
+                            </div>
+                            <div class="text-end mt-3">
+                                <button type="submit" class="btn btn-primary">
+                                    Enregistrer les modifications
+                                </button>
+                            </div>
+                        </div>
+                        <input type="hidden" name="id_utilisateur" value="<?= $_SESSION['id_utilisateur'] ?>"/>
+                        <input type="hidden" name="role" value="<?= $_SESSION['role'] ?>'"/>
+                </form>
+            </div>
+
+        </div>
     </div>
-</div>
 </main>
 <footer>
     <div class="container d-flex flex-wrap justify-content-between">
