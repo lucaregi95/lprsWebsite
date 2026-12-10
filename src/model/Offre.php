@@ -10,7 +10,7 @@ class Offre{
     private $type_offre;
     private $etat;
     private $ref_entreprise;
-    private $profil_cible; // 'tous', 'etudiant' ou 'alumni'
+    private $profil_cible; // tous, etudiant ou alumni
 
 
     /**
