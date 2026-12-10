@@ -1,5 +1,6 @@
 <?php
-
+ini_set('display_errors', 5);
+error_reporting(E_ALL);
 
 session_start();
 if(!(isset($_SESSION["id_utilisateur"]))){
@@ -8,7 +9,7 @@ if(!(isset($_SESSION["id_utilisateur"]))){
 }else{
 
 require_once "../bdd/bdd.php";
-require_once "../src/model/Offre.php";
+require_once __DIR__ . "/../src/model/Offre.php";
 require_once "../src/repository/OffreRepository.php";
 require_once __DIR__ . "/../src/repository/EntrepriseRepository.php";
 require_once "../src/repository/OffreUtilisateurRepository.php";
