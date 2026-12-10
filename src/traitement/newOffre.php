@@ -1,6 +1,9 @@
 <?php
 session_start();
 
+ini_set('display_errors', 5);
+error_reporting(E_ALL);
+
 require_once "../../bdd/bdd.php";
 require_once __DIR__ . "/../model/Offre.php";
 require_once __DIR__ . "/../repository/OffreRepository.php";
