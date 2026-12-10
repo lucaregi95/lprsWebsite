@@ -1,8 +1,8 @@
 <?php
 session_start();
 require_once "../bdd/bdd.php";
-require_once "../src/model/post.php";
-require_once "../src/repository/postRepository.php";
+require_once "../src/model/Post.php";
+require_once "../src/repository/PostRepository.php";
 
 
 if (!isset($_SESSION['nom']) || !isset($_SESSION['prenom'])) {
@@ -132,18 +132,25 @@ $sujets = $req->fetchAll(PDO::FETCH_ASSOC);
             </button>
             <div class="collapse navbar-collapse" id="m">
                 <ul class="navbar-nav ms-4 me-auto">
-                    <li class="nav-item"><a class="nav-link" href="accueil.php">Accueil</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="accueil.php">Accueil</a></li>
                     <li class="nav-item"><a class="nav-link" href="evenement.php">Évènement</a></li>
                     <li class="nav-item"><a class="nav-link" href="offre.php">Offre</a></li>
-                    <li class="nav-item"><a class="nav-link" href="alumni.php">Alumni</a></li>
-                    <li class="nav-item"><a class="nav-link" href="entreprise.php">Entreprises</a></li>
-                    <li class="nav-item"><a class="nav-link active" href="forum.php">Forum</a></li>
-                    <?php if(isset($_SESSION['statut_validation']) && $_SESSION['statut_validation'] == 'admin') { ?>
+                    <li class="nav-item"><a class="nav-link" href="forum.php">Forum</a></li>
+                    <?php if(isset($_SESSION['role']) && ($_SESSION['role'] == 'professeur' || $_SESSION['statut_validation'] == 'admin')) { ?>
+                        <li class="nav-item"><div class="dropdown">
+                                <a class="nav-link text-decoration-none text-dark d-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">Annuaires<i class="bi bi-chevron-down"></i></a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="annuaireAlumni.php">Alumnis</a></li>
+                                    <li><a class="dropdown-item" href="annuaireEtudiants.php">Etudiants</a></li>
+                                </ul>
+                            </div></li>
+                    <?php }if((isset($_SESSION['statut_validation']) && $_SESSION['statut_validation'] == 'admin')||(isset($_SESSION['role']) && $_SESSION['statut_validation'] == 'gestionnaire')) { ?>
                         <li class="nav-item"><a class="nav-link" href="admin.php">Administration</a></li>
+                        <li class="nav-item"><a class="nav-link" href="admin_signalement.php">Signalement</a></li>
                     <?php } ?>
                 </ul>
-    
-    
+
+
                 <?php if(isset($_SESSION["id_utilisateur"])){ ?>
                     <div class="dropdown">
                         <a class="text-decoration-none text-dark d-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">
