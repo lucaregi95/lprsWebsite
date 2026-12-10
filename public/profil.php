@@ -91,7 +91,7 @@ switch ($_SESSION['role']) {
 
         <div class="profil-main">
 
-            <div class="profil-top">
+           <div class="profil-top">
                 <div class="d-flex align-items-center gap-2">
                     <i class="bi bi-person-circle"></i>
                     <div>
@@ -99,7 +99,7 @@ switch ($_SESSION['role']) {
                         if ($_SESSION['role'] == 'partenaire') {
                             echo $infos->getPosteOccupe();
                         }else
-                            echo htmlspecialchars($infos->getPrenom() . ' ' . $infos->getNom()) ?>
+                            echo $infos->getPrenom() . ' ' . $infos->getNom() ?>
                     </div>
                 </div>
                 <a class="nav-link" href="deconnexion.php">
