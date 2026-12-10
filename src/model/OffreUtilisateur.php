@@ -5,17 +5,19 @@ Class OffreUtilisateur{
     private $id_offre;
     private $id_utilisateur;
 
-    private $est_orga;
+    private $est_orga;          // 1 = a postulé, 2 = gère l'offre
+    private $motivation;
 
     /**
      * @param $id_offre
      * @param $id_utilisateur
      */
-    public function __construct( $id_offre, $id_utilisateur,$est_orga)
+    public function __construct( $id_offre, $id_utilisateur,$est_orga, $motivation = null)
     {
         $this->id_offre = $id_offre;
         $this->id_utilisateur = $id_utilisateur;
         $this->est_orga=$est_orga;
+        $this->motivation = $motivation;
     }
 
     /**
@@ -71,8 +73,19 @@ Class OffreUtilisateur{
         $this->est_orga = $est_orga;
     }
 
+    /**
+     * @return mixed
+     */
+    public function getMotivation()
+    {
+        return $this->motivation;
+    }
 
-
-
-
+    /**
+     * @param mixed $motivation
+     */
+    public function setMotivation($motivation)
+    {
+        $this->motivation = $motivation;
+    }
 }
