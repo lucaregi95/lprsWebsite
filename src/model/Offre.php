@@ -10,6 +10,7 @@ class Offre{
     private $type_offre;
     private $etat;
     private $ref_entreprise;
+    private $profil_cible; // 'tous', 'etudiant' ou 'alumni'
 
 
     /**
@@ -21,7 +22,7 @@ class Offre{
      * @param $type_offre
      * @param $etat
      */
-    public function __construct($id_offre, $titre, $description, $mission, $salaire, $type_offre, $etat, $ref_entreprise){
+    public function __construct($id_offre, $titre, $description, $mission, $salaire, $type_offre, $etat, $ref_entreprise, $profil_cible = 'tous'){
         $this->id_offre = $id_offre;
         $this->titre = $titre;
         $this->description = $description;
@@ -30,6 +31,7 @@ class Offre{
         $this->type_offre = $type_offre;
         $this->etat = $etat;
         $this->ref_entreprise = $ref_entreprise;
+        $this->profil_cible = $profil_cible;
     }
 
     /**
@@ -159,7 +161,20 @@ class Offre{
         $this->ref_entreprise = $ref_entreprise;
     }
 
+    /**
+     * @return mixed
+     */
+    public function getProfilCible()
+    {
+        return $this->profil_cible;
+    }
 
-
+    /**
+     * @param mixed $profil_cible
+     */
+    public function setProfilCible($profil_cible)
+    {
+        $this->profil_cible = $profil_cible;
+    }
 
 }
