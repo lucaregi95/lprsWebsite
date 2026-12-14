@@ -927,7 +927,7 @@ textarea.form-event {
         width: 100%;
     }
 }
-<<<<<<< HEAD
+
 
         .EventTab-table {
             width: 100%;
@@ -978,7 +978,6 @@ textarea.form-event {
 .EventTab-head th:first-child { border-radius: 50px 0 0 50px; padding-left: 28px; }
 .EventTab-head th:last-child  { border-radius: 0 50px 50px 0; }
 
-=======
 /* Conteneur général : centre la boîte du profil */
 .profil-main {
     display: flex;
@@ -1302,4 +1301,73 @@ a.cal-nav:hover {
     font-size: .75rem;
     color: var(--m);
     white-space: nowrap;
+}
+
+/* ===== Accueil : présentation du lycée (texte aéré, sans cadres) ===== */
+.presentation {
+    margin-bottom: 2.5rem;
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid var(--l);
+}
+.presentation-titre {
+    margin: .2rem 0 1.5rem;
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+.presentation h6 {
+    margin-bottom: 1rem;
+    font-size: .95rem;
+    font-weight: 700;
+    color: var(--b);
+}
+/* Petit trait bleu sous les titres */
+.presentation h6::after,
+.presentation-titre::after {
+    content: "";
+    display: block;
+    width: 32px;
+    height: 3px;
+    margin-top: .45rem;
+    border-radius: 2px;
+    background: var(--b);
+}
+/* Cadre de chaque colonne */
+.presentation-col {
+    height: 100%;
+    padding: 1.5rem;
+}
+.presentation-col > p:last-child {
+    margin-bottom: 0;
+}
+.presentation p {
+    max-width: 62ch;
+    margin-bottom: .9rem;
+    font-size: .95rem;
+    line-height: 1.7;
+}
+.presentation .chiffre {
+    color: var(--b);
+}
+.groupe-titre {
+    margin: 1.1rem 0 .3rem;
+    font-size: .7rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--b);
+}
+.liste-formations {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.liste-formations li {
+    padding: .35rem 0;
+    font-size: .9rem;
+    line-height: 1.45;
+}
+.liste-formations small {
+    display: block;
+    font-size: .78rem;
+    color: var(--m);
 }

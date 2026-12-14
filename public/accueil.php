@@ -168,6 +168,61 @@ if (isset($_SESSION["id_utilisateur"])) {
 
 <main class="container my-4">
 
+    <!-- ============ Présentation du lycée (visible par tous) ============ -->
+    <section class="presentation">
+        <div class="eyebrow">À propos</div>
+        <h2 class="presentation-titre">Le lycée Robert Schuman</h2>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="box presentation-col">
+                    <h6>Notre histoire</h6>
+                    <p>
+                        L’établissement a été créé en 1920 par quelques ingénieurs centraliens chrétiens qui fondèrent une association pour alphabétiser des jeunes gens en difficultés : c’était la naissance de « l’Entraide Éducative ».
+                    </p>
+                    <p>
+                        Plus tard, s’ajouteront différentes formations professionnelles pour devenir le Lycée privé Robert Schuman, sous contrat d’association avec l’État.
+                    </p>
+
+                    <h6 class="mt-4">Nos valeurs</h6>
+                    <p>
+                        Aujourd’hui, le lycée compte <strong class="chiffre">450 élèves</strong>, guidés par une équipe exigeante. Son objectif est non seulement de donner une formation professionnelle et une formation générale, mais aussi une formation humaine fondée sur <strong>la ponctualité</strong>, <strong>l’assiduité</strong>, <strong>la rigueur</strong>, <strong>le respect de soi et des autres</strong> ainsi que <strong>le sens de l’effort</strong>.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="box presentation-col">
+                    <h6>Nos formations</h6>
+
+                    <div class="groupe-titre">3e</div>
+                    <ul class="liste-formations">
+                        <li>3e Prépa-Pro <small>Découverte Professionnelle</small></li>
+                    </ul>
+
+                    <div class="groupe-titre">Bac Professionnel · 3 ans</div>
+                    <ul class="liste-formations">
+                        <li>Technicien en Réalisation de Produit Mécanique (TRPM)</li>
+                        <li>Maintenance des Equipements Industriels (MEI)</li>
+                        <li>Cybersécurité, Informatique et Réseau, Electronique (CIEL) <small>Option Télécommunications et réseaux informatiques</small></li>
+                    </ul>
+
+                    <div class="groupe-titre">Bac Technologique</div>
+                    <ul class="liste-formations">
+                        <li>STI2D <small>Options SIN et ITEC</small></li>
+                    </ul>
+
+                    <div class="groupe-titre">BTS</div>
+                    <ul class="liste-formations">
+                        <li>Services Informatiques aux Organisations (SIO) <small>Alternance uniquement la 2ème année</small></li>
+                        <li>Conception des Processus de Réalisation de Produits (CPRP) <small>Ouverture rentrée 2016 · Contrat de professionnalisation sur les 2 ans</small></li>
+                        <li>Maintenance des systèmes (MS) <small>Contrat de professionnalisation sur les 2 ans</small></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <?php if (isset($_SESSION["id_utilisateur"])): ?>
 
         <!-- ============ Calendrier + évènements du mois ============ -->
