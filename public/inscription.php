@@ -91,7 +91,7 @@ $erreur = $messagesErreur[$_GET['erreur']] ?? '';
                     <h4 class="fw-bold text-center">Inscription</h4>
                     <p class="muted small-t text-center">Renseigne tes informations.</p>
 
-                    <form method="POST" action="inscription2.php" autocomplete="off">
+                    <form method="POST" action="inscription2.php" autocomplete="off" enctype="multipart/form-data">
                         <div class="mb-3">
                             <label class="form-label small-t">
                                 Prénom
@@ -165,7 +165,7 @@ $erreur = $messagesErreur[$_GET['erreur']] ?? '';
                                 <label class="form-label small-t">
                                     CV
                                 </label>
-                                <input class="form-control form-control-sm" type="file" name="cv_etudiant" id="cv_etudiant"/>
+                                <input class="form-control form-control-sm" type="file" name="cv" id="cv_etudiant" accept=".pdf,application/pdf"/>
                             </div>
                         </div>
                         <div class="type-grp row g-3 mb-3" data-type="alumni" hidden="">
@@ -193,7 +193,7 @@ $erreur = $messagesErreur[$_GET['erreur']] ?? '';
                                 <label class="form-label small-t">
                                     CV
                                 </label>
-                                <input class="form-control form-control-sm" type="file" name="cv" id="cv"/>
+                                <input class="form-control form-control-sm" type="file" name="cv" id="cv_alumni" accept=".pdf,application/pdf"/>
                             </div>
                         </div>
                         <div class="type-grp row g-3 mb-3" data-type="partenaire" hidden="">

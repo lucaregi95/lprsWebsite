@@ -108,7 +108,7 @@ switch ($_SESSION['role']) {
             </div>
 
             <div class="profil-box">
-                <form method="POST" action="../src/traitement/modifierProfil.php">
+                <form method="POST" action="../src/traitement/modifierProfil.php" enctype="multipart/form-data">
                     <div class="col-lg-9">
                         <div class="box_profil mb-4">
                             <h6>
@@ -164,12 +164,19 @@ switch ($_SESSION['role']) {
 
                                 <div class="col-md-6">
                                 </div>
-                                <div class="col-12">
-                                    <label class="form-label small-t">
-                                        CV
-                                    </label>
-                                    <input class="form-control form-control-sm" type="file"/>
-                                </div>
+                                <?php if ($_SESSION['role'] == 'etudiant' || $_SESSION['role'] == 'alumni') { ?>
+                                    <div class="col-12">
+                                        <label class="form-label small-t" for="cv">CV (PDF)</label>
+                                        <?php if (!empty($infos->getCv())) { ?>
+                                            <p class="small-t mb-1">
+                                                CV actuel :
+                                                <a href="img/cv/<?= htmlspecialchars($infos->getCv()) ?>" target="_blank">Voir mon CV</a>
+                                            </p>
+                                        <?php } ?>
+                                        <input class="form-control form-control-sm" type="file" name="cv" id="cv" accept=".pdf,application/pdf"/>
+                                        <div class="form-text">Laisse vide pour conserver ton CV actuel.</div>
+                                    </div>
+                                <?php } ?>
                             </div>
                             <div class="text-end mt-3">
                                 <button type="submit" class="btn btn-primary">
@@ -178,7 +185,7 @@ switch ($_SESSION['role']) {
                             </div>
                         </div>
                         <input type="hidden" name="id_utilisateur" value="<?= $_SESSION['id_utilisateur'] ?>"/>
-                        <input type="hidden" name="role" value="<?= $_SESSION['role'] ?>'"/>
+                        <input type="hidden" name="role" value="<?= $_SESSION['role'] ?>"/>
                 </form>
             </div>
 

@@ -22,7 +22,16 @@ if(isset($_POST['type'])){
         // newAlumni.php / newPartenaire.php lisent $_POST['ref_entreprise']
         $_POST['ref_entreprise'] = $resultat['id'];
     }
-
+    if ($_POST['type'] == 'etudiant' || $_POST['type'] == 'alumni') {
+        require_once "upload.php";
+        try {
+            // newEtudiant.php / newAlumni.php liront $_POST['cv']
+            $_POST['cv'] = uploadCv('cv', __DIR__ . '/img/cv/');
+        } catch (RuntimeException $e) {
+            header("Location: inscription.php?erreur=" . $e->getMessage());
+            exit;
+        }
+    }
     switch ($_POST['type']) {
         case 'etudiant':
             require_once "../src/model/Etudiant.php";
