@@ -17,9 +17,14 @@ $formations = $repFormation -> getAllFormations();
 
 $erreur="";
 if(isset($_GET['erreur'])){
-if ($_GET['erreur']=='email'){
-    $erreur="L'adresse email est déjà utilisée";
-}
+$messagesErreur = [
+    'email'                 => "L'adresse email est déjà utilisée",
+    'entreprise_manquante'  => "Un partenaire doit choisir ou créer une entreprise",
+    'entreprise_incomplete' => "Pour créer une entreprise, renseigne son nom, son adresse et son site web",
+    'site_invalide'         => "L'adresse du site web de l'entreprise n'est pas valide",
+    'entreprise_inconnue'   => "L'entreprise choisie n'existe pas",
+];
+$erreur = $messagesErreur[$_GET['erreur']] ?? '';
 
 
 }
@@ -205,6 +210,41 @@ if ($_GET['erreur']=='email'){
                                 <input class="form-control form-control-sm" type="text" value="" name="motif_inscription" id="motif_inscription"/>
                             </div>
                         </div>
+                        <div class="type-grp row g-3 mb-3" data-type="alumni partenaire" hidden="">
+                            <div class="col-12">
+                                <label class="form-label small-t" for="ref_entreprise">
+                                    Entreprise
+                                </label>
+                                <select class="form-select form-select-sm" name="ref_entreprise" id="ref_entreprise">
+                                    <option value="" id="opt-aucune">Aucune entreprise</option>
+                                    <?php foreach ($entreprises as $entreprise) {?>
+                                        <option value="<?=$entreprise->getIdEntreprise()?>">
+                                            <?=htmlspecialchars($entreprise->getNomEntreprise())?>
+                                        </option>
+                                    <?php }?>
+                                    <option value="nouvelle">+ Mon entreprise n'est pas dans la liste</option>
+                                </select>
+                            </div>
+                            <div class="col-12" id="bloc-nouvelle-entreprise" hidden>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label small-t" for="nom_entreprise">Nom de l'entreprise</label>
+                                        <input class="form-control form-control-sm" type="text" name="nom_entreprise" id="nom_entreprise"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small-t" for="site_web_entreprise">Site web</label>
+                                        <input class="form-control form-control-sm" type="text" name="site_web_entreprise" id="site_web_entreprise" placeholder="ex. www.monentreprise.fr"/>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label small-t" for="adresse_entreprise">Adresse</label>
+                                        <input class="form-control form-control-sm" type="text" name="adresse_entreprise" id="adresse_entreprise"/>
+                                    </div>
+                                    <p class="muted small-t mb-0">
+                                        Si une entreprise avec ce site web existe déjà, tu y seras rattaché automatiquement.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
                         <div class="type-grp row g-3 mb-3" data-type="professeur" hidden="">
                             <div class="col-md-6">
                                 <label class="form-label small-t">
@@ -279,14 +319,51 @@ if ($_GET['erreur']=='email'){
 </script>
 <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
 <script>
-    new TomSelect('#formations', {
+    const tsFormations = new TomSelect('#formations', {
         plugins: ['remove_button'],
         maxOptions: null,
         hidePlaceholder: true
     });
 </script>
 <script>
-    function m(){document.querySelectorAll(".type-grp").forEach(g=>g.hidden=g.dataset.type!==document.getElementById("type").value)}document.getElementById("type").addEventListener("change",m);m();
+    const selectType       = document.getElementById("type");
+    const selectEntreprise = document.getElementById("ref_entreprise");
+    const blocNouvelle     = document.getElementById("bloc-nouvelle-entreprise");
+    const optAucune        = document.getElementById("opt-aucune");
+
+    // Affiche les champs du profil choisi et DÉSACTIVE ceux des autres profils :
+    // un champ désactivé n'est pas envoyé, ce qui évite les doublons (ref_promotion, poste_occupe...)
+    function majType() {
+        const type = selectType.value;
+        document.querySelectorAll(".type-grp").forEach(function (groupe) {
+            const visible = groupe.dataset.type.split(" ").includes(type);
+            groupe.hidden = !visible;
+            groupe.querySelectorAll("input, select, textarea").forEach(function (champ) {
+                champ.disabled = !visible;
+            });
+        });
+        if (type === "professeur") { tsFormations.enable(); } else { tsFormations.disable(); }
+
+        // Entreprise obligatoire pour un partenaire, facultative pour un alumni
+        const partenaire = (type === "partenaire");
+        selectEntreprise.required = partenaire;
+        optAucune.textContent = partenaire ? "Choisir une entreprise" : "Aucune entreprise";
+        majEntreprise();
+    }
+
+    // Affiche le mini-formulaire de création quand on choisit "nouvelle"
+    function majEntreprise() {
+        const nouvelle = (selectEntreprise.value === "nouvelle") && !selectEntreprise.disabled;
+        blocNouvelle.hidden = !nouvelle;
+        blocNouvelle.querySelectorAll("input").forEach(function (champ) {
+            champ.disabled = !nouvelle;
+            champ.required = nouvelle;
+        });
+    }
+
+    selectType.addEventListener("change", majType);
+    selectEntreprise.addEventListener("change", majEntreprise);
+    majType();
 </script>
 </body>
 </html>
