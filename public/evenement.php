@@ -53,7 +53,8 @@ if(!(isset($_SESSION['id_utilisateur']))){
 
     function nbInscrits($idevent) {
         $connexionBdd = (new Bdd())->getConnexionBdd();
-        $sql = "SELECT COUNT(*) FROM participe WHERE ref_evenement = :idevent";
+        // On ne compte que les inscrits (est_orga = 2) : les organisateurs (est_orga = 1) ne sont pas des inscrits
+        $sql = "SELECT COUNT(*) FROM participe WHERE ref_evenement = :idevent AND est_orga = 2";
         $req = $connexionBdd->prepare($sql);
         $req->execute([':idevent' => $idevent]);
         return $req->fetchColumn();
@@ -345,7 +346,7 @@ if(!(isset($_SESSION['id_utilisateur']))){
                         $lng = $evenement->getLng();
                         $aPosition = ($lat !== null && $lat !== '' && $lng !== null && $lng !== '');
 
-                        $sql="SELECT u.id_utilisateur, u.nom,u.prenom,u.email FROM  participe as p INNER JOIN `utilisateur` as u  on p.ref_utilisateur = u.id_utilisateur  Where p.ref_evenement = :id";
+                        $sql="SELECT u.id_utilisateur, u.nom,u.prenom,u.email FROM  participe as p INNER JOIN `utilisateur` as u  on p.ref_utilisateur = u.id_utilisateur  Where p.ref_evenement = :id AND p.est_orga = 2";
                         $req = $connexionBdd->prepare($sql);
                         $req->execute([':id'=>$evenement->getIdEvenement()]);
                         $listesInscrit = $req->fetchAll();
