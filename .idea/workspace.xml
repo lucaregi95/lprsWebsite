@@ -5,24 +5,25 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="be77d186-f45d-44c8-a920-6ecf67b80d3c" name="Changes" comment="">
-<<<<<<< HEAD
-      <change afterPath="$PROJECT_DIR$/public/admin_signalement.php" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/public/admin_entreprise.php" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/public/entreprise.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore/.idea/dataSources.local.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore/.idea/dataSources.local.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore/.idea/dataSources.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore/.idea/dataSources.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore/.idea/php.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore/.idea/php.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore~a3253192225c672a0fb15f865f8525823f9ea696" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/dataSources.local.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources.local.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/dataSources.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/php.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/php.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/public/accueil.php" beforeDir="false" afterPath="$PROJECT_DIR$/public/accueil.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/public/post/modifierPost.php" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/public/post/supprimerPost.php" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/public/post/tabPost.php" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/public/reponse/modifierReponse.php" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/public/reponse/supprimerReponse.php" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/public/reponse/tabReponse.php" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/public/sujet.php" beforeDir="false" afterPath="$PROJECT_DIR$/public/sujet.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/traitement/modifierProfil.php" beforeDir="false" afterPath="$PROJECT_DIR$/src/traitement/modifierProfil.php" afterDir="false" />
-=======
-      <change beforePath="$PROJECT_DIR$/public/accueil.php" beforeDir="false" afterPath="$PROJECT_DIR$/public/accueil.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/public/annuaireEtudiants.php" beforeDir="false" afterPath="$PROJECT_DIR$/public/annuaireEtudiants.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/public/inscription.php" beforeDir="false" afterPath="$PROJECT_DIR$/public/inscription.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/public/offre.php" beforeDir="false" afterPath="$PROJECT_DIR$/public/offre.php" afterDir="false" />
->>>>>>> cff394b7f33a0d98efff212c7fe363e1bec877c1
+      <change beforePath="$PROJECT_DIR$/public/admin.php" beforeDir="false" afterPath="$PROJECT_DIR$/public/admin.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/public/consultationUtilisateur.php" beforeDir="false" afterPath="$PROJECT_DIR$/public/consultationUtilisateur.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/public/style/style.css" beforeDir="false" afterPath="$PROJECT_DIR$/public/style/style.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/model/Professeur.php" beforeDir="false" afterPath="$PROJECT_DIR$/src/model/Professeur.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/model/ProfesseurFormation.php" beforeDir="false" afterPath="$PROJECT_DIR$/src/model/ProfesseurFormation.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/repository/FormationRepository.php" beforeDir="false" afterPath="$PROJECT_DIR$/src/repository/FormationRepository.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/repository/ProfesseurFormationRepository.php" beforeDir="false" afterPath="$PROJECT_DIR$/src/repository/ProfesseurFormationRepository.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/repository/ProfesseurRepository.php" beforeDir="false" afterPath="$PROJECT_DIR$/src/repository/ProfesseurRepository.php" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -146,12 +147,11 @@
       <workItem from="1794474211271" duration="33000" />
       <workItem from="1794901418195" duration="9030000" />
       <workItem from="1795170332291" duration="2390000" />
-<<<<<<< HEAD
-      <workItem from="1795505205680" duration="9820000" />
-=======
       <workItem from="1795505205680" duration="594000" />
-      <workItem from="1795506782553" duration="8063000" />
->>>>>>> cff394b7f33a0d98efff212c7fe363e1bec877c1
+      <workItem from="1795506782553" duration="11408000" />
+      <workItem from="1796111261867" duration="7102000" />
+      <workItem from="1796343415828" duration="4000" />
+      <workItem from="1796343435062" duration="2166000" />
     </task>
     <servers />
   </component>

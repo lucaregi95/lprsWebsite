@@ -9,12 +9,12 @@ private $connexionBdd;
     }
 
     public function getProfesseur($ref_utilisateur){
-        $sql = "SELECT u.* , p.ref_utilisateur FROM utilisateur u INNER JOIN  professeur p ON u.id_utilisateur = p.ref_utilisateur WHERE p.ref_utilisateur = :ref_utilisateur";
+        $sql = "SELECT u.* , p.* FROM utilisateur u INNER JOIN  professeur p ON u.id_utilisateur = p.ref_utilisateur WHERE p.ref_utilisateur = :ref_utilisateur";
         $req = $this->connexionBdd->prepare($sql);
         $req->bindValue('ref_utilisateur', $ref_utilisateur);
         $req->execute();
         $result = $req->fetch();
-        $professeur = new Professeur($result["id_utilisateur"],$result["nom"],$result['prenom'], $result["email"],$result["mdp"],$result["date_inscription"],$result["statut_validation"],$result["specialite"],$result["ref_utilisateur"]);
+        $professeur = new Professeur($result["id_utilisateur"],$result["nom"],$result['prenom'], $result["email"],$result["mdp"],$result["date_inscription"],$result["statut_validation"],$result["ref_utilisateur"],$result["specialite"]);
         return $professeur;
 
     }
