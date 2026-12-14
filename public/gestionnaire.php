@@ -27,6 +27,7 @@ function couleurBackground($statut)
 {
     switch ($statut) {
         case "actif":
+        case "valide":
             return "bg-success text-light";
 
         case "en attente":
@@ -40,13 +41,14 @@ function couleurBackground($statut)
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_once __DIR__."/../src/traitement/newGestionnaire.php";
-    require_once __DIR__."/../src/repository/gestionnaireRepository.php";
+    require_once __DIR__."/../src/repository/GestionnaireRepository.php";
 
     if(isset($gestionnaire)){
 
         $rep = new gestionnaireRepository();
         $rep->ajoutGestionnaire($gestionnaire);
         header("location:gestionnaire.php");
+        exit;
     }
 }}
 ?>
@@ -56,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="utf-8"/>
     <meta content="width=device-width,initial-scale=1" name="viewport"/>
     <title>
-        LPRS - Évènement
+        LPRS - Liste des Gestionnaires
     </title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
@@ -212,7 +214,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                                         </div>
 
                                                         <div class="modal-body">
-                                                            <p class="mb-1">Voulez-vous vraiment bannir <strong id="banNom"></strong> ?</p>
+                                                            <p class="mb-1">Voulez-vous vraiment bannir <strong id="banNom"></strong>?</p>
                                                             <p class="small text-muted mb-0">Cette action entrainera la suppression du compte</p>
 
                                                             <input type="hidden" name="id_utilisateur" id="banId">
@@ -264,12 +266,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     <div class="mb-3">
                         <label class="form-label" for="prenom">Prénom</label>
-                        <textarea class="form-event" id="prenom" name="prenom" required autocomplete="off"></textarea>
+                        <input type="text" class="form-event" id="prenom" name="prenom" required autocomplete="off">
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">Adresse e-mail</label>
-                        <input type="text" class="form-event" name="email" required autocomplete="off">
+                        <input type="email" class="form-event" name="email" required autocomplete="off">
                     </div>
 
                     <div class="mb-3">
@@ -277,7 +279,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <input type="password" class="form-event" name="mdp" required autocomplete="new-password">
                     </div>
                     <input type="hidden" name="date_inscription" id="date_inscription" value="<?=date("Y-m-d")?>"/>
-                    <input type="hidden" name="statut_validation" id="statut_validation" value="actif"/>
+                    <input type="hidden" name="statut_validation" id="statut_validation" value="valide"/>
 
 
                 </div>
