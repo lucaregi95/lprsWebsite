@@ -8,6 +8,22 @@ if(!(isset($_SESSION['id_utilisateur'])) || ($_SESSION['role']!="professeur" && 
     }
 }else{
 
+    function couleurBackground($statut)
+    {
+        switch ($statut) {
+            case "actif":
+                return "bg-success text-light";
+            case "valide":
+                return "bg-success text-light";
+
+            case "en attente":
+                return "bg-warning text-light";
+            case "banni":
+                return "bg-danger text-light";
+            default:
+                return "bg-dark text-light";
+        }
+    };
 
 
     require_once __DIR__."/../bdd/bdd.php";
@@ -245,7 +261,8 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                                     <tr>
                                         <th>Utilisateur</th>
                                         <th>Promotion</th>
-                                        <th>Statut professionnel</th>
+                                        <th>Formation</th>
+                                        <th>Statut de validation</th>
                                     </tr>
                                     </thead>
                                     <tbody>
@@ -271,6 +288,10 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                                                 <div class="fw-semibold"><?= htmlspecialchars($formation->getNomFormation()) ?></div>
 
                                             </td>
+
+                                            <td><span class="badge border <?php echo couleurBackground($e->getStatutValidation())?>"><?= htmlspecialchars($e->getStatutValidation()) ?></span></td>
+
+
                                         </tr>
                                     <?php } ?>
                                     </tbody>

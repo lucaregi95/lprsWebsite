@@ -245,7 +245,7 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                                 <label class="form-label small-t">
                                     CV
                                 </label>
-                                <input class="form-control form-control-sm" type="file"/>
+
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small-t" for="classe">Promotion</label>
@@ -313,10 +313,18 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                             $formation=$repForm->getFormation($user->getRefFormation());
                             ?>
                             <div class="col-12">
-                                <label class="form-label small-t">
-                                    CV
-                                </label>
-                                <input class="form-control form-control-sm" type="file"/>
+                                <?php if (!empty($user->getCv())) { ?>
+                                    <p class="small-t mb-1">
+                                        CV actuel :
+                                        <a href="img/cv/<?= htmlspecialchars($user->getCv()) ?>" target="_blank">Voir le CV</a>
+                                    </p>
+                                <?php }else{?>
+                                <p class="small-t mb-1">
+                                    Pas de CV renseigné
+
+                                </p>
+                                <?php }?>
+
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small-t" for="ref_promotion">Promotion</label>

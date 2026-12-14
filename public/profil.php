@@ -176,42 +176,11 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
 
     <div class="profil-layout">
 
-        <aside class="profil-sidebar">
-            <div class="profil-logo"><a class="brand" href="accueil.php">
-                    <img class="logo-profil" src="img/logo.png">
-                </a>
-            </div>
-            <a href="accueil.php">
-                Accueil
-            </a>
-            <a href="evenement.php">
-                Évènement
-            </a>
-            <a href="forum.php">
-                Forum
-            </a>
-            <a href="offre.php">
-                Offre
-            </a>
-        </aside>
+
 
         <div class="profil-main">
 
-           <div class="profil-top">
-                <div class="d-flex align-items-center gap-2">
-                    <i class="bi bi-person-circle"></i>
-                    <div>
-                        <?php
-                        if ($_SESSION['role'] == 'partenaire') {
-                            echo $infos->getPosteOccupe();
-                        }else
-                            echo $infos->getPrenom() . ' ' . $infos->getNom() ?>
-                    </div>
-                </div>
-                <a class="nav-link" href="deconnexion.php">
-                    Déconnexion
-                </a>
-            </div>
+
 
             <div class="profil-box">
                 <form method="POST" action="../src/traitement/modifierProfil.php" enctype="multipart/form-data">
@@ -237,13 +206,13 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                                     <label class="form-label small-t">
                                         Adresse e-mail
                                     </label>
-                                    <input class="form-control form-control-sm" type="email" name="email" value="<?= htmlspecialchars($infos->getEmail(), ENT_QUOTES); ?>" />
+                                    <input class="form-control form-control-sm" type="email" name="email" readonly value="<?= htmlspecialchars($infos->getEmail(), ENT_QUOTES); ?>" />
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label small-t">
                                         role
                                     </label>
-                                    <input class="form-control form-control-sm" type="role" name="role" value="<?= $_SESSION['role'] ?>"   readonly />
+                                    <input class="form-control form-control-sm" type="text" name="role" value="<?= $_SESSION['role'] ?>"   readonly />
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label small-t">

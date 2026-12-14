@@ -77,7 +77,7 @@ $sujets = $req->fetchAll(PDO::FETCH_ASSOC);
             body { background:#f8fafc; color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
 
             /* Navbar */
-            
+
 
             /* Boîtes latérales */
             .box { background:#fff; border:1px solid var(--line); border-radius:16px; padding:1.1rem; box-shadow:0 2px 10px rgba(0,0,0,.04); }
