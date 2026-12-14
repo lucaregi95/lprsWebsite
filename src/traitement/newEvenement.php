@@ -12,8 +12,7 @@ if (empty($_SESSION['id_utilisateur'])) {
     exit;
 }
 
-if (isset($_POST['titre'], $_POST['description'], $_POST['lieu'], $_POST['nbr_places'], $_POST['lat'], $_POST['lng'],$_POST['date_evenement'])
-    && $_POST['lat'] !== '' && $_POST['lng'] !== '') {
+if (isset($_POST['titre'], $_POST['description'], $_POST['lieu'], $_POST['nbr_places'], $_POST['lat'], $_POST['lng'],$_POST['date_evenement']) && $_POST['lat'] !== '' && $_POST['lng'] !== '') {
 
     $titre       = $_POST['titre'];
     $description = $_POST['description'];
@@ -23,6 +22,7 @@ if (isset($_POST['titre'], $_POST['description'], $_POST['lieu'], $_POST['nbr_pl
     $lng         = (float) $_POST['lng'];
     $date_evenement = $_POST['date_evenement'];
     $id_user     = (int) $_SESSION['id_utilisateur'];
+    $ref_professeur = $_POST['ref_professeur'];
 
     if ($titre !== '' && $nbr_places > 0) {
         $evenement  = new Evenement(null, $titre, $description, $lieu, $nbr_places, $date_evenement, $lat, $lng);
@@ -33,7 +33,21 @@ if (isset($_POST['titre'], $_POST['description'], $_POST['lieu'], $_POST['nbr_pl
         $part= new Participe(1,$id_user,$idEvenement);
         $repo->ajouterParticipe($part);
 
+        if(!($ref_professeur = null)){
 
+            $prof= new Participe(1,$ref_professeur,$idEvenement);
+            $repo->ajouterParticipe($part);
+        }
+        if( !($ref_alumni= null)){
+
+            $almn= new Participe(1,$ref_alumni,$idEvenement);
+            $repo->ajouterParticipe($part);
+        }
+        if( !($ref_partenaire= null)){
+
+            $parten= new Participe(1,$ref_partenaire,$idEvenement);
+            $repo->ajouterParticipe($part);
+        }
     }
 }
 
