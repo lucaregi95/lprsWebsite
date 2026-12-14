@@ -14,6 +14,9 @@ require_once "../src/model/Alumni.php";
 require_once "../src/repository/ProfesseurRepository.php";
 require_once "../src/model/Professeur.php";
 
+require_once "../src/repository/PartenaireRepository.php";
+require_once "../src/model/Partenaire.php";
+
 $provenance=$_POST["source"];
 
 if (!isset($_SESSION['id_utilisateur'])) {
@@ -46,9 +49,22 @@ switch ($_POST["role"]) {
 
     case 'professeur':
         $professeurRepo = new ProfesseurRepository();
+
         $professeur = $professeurRepo->getProfesseur($_POST['id_utilisateur']);
+        $professeur->setNom($_POST['nom']);
+        $professeur->setPrenom($_POST['prenom']);
         $professeur->setSpecialite($_POST['specialite']);
         $professeurRepo->modifierProfesseur($professeur);
+        break;
+    case 'partenaire':
+        $partenaireRepo = new PartenaireRepository();
+
+        $partenaire = $partenaireRepo->getPartenaire($_POST['id_utilisateur']);
+        $partenaire->setNom($_POST['nom']);
+        $partenaire->setPrenom($_POST['prenom']);
+        $partenaire->setPosteOccupe($_POST['poste_occupe']);
+        $partenaire->setMotifInscription($_POST['motif_inscription']);
+        $partenaireRepo->modifierPartenaire($partenaire);
         break;
 }
 

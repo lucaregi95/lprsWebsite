@@ -58,10 +58,13 @@ class ProfesseurFormationRepository{
         $req->bindValue('ref_professeur',$ref_professeur);
         $req->execute();
         $resultat=$req->fetchAll();
+        $tabProfesseurFormation = array();
         foreach($resultat as $results) {
             $tabProfesseurFormation[] = new ProfesseurFormation($results['ref_professeur'], $results['ref_formation']);
         }
         return $tabProfesseurFormation;
+
+
 
     }
 
