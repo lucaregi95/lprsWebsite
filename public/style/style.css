@@ -73,8 +73,8 @@ body{
 .btn-primary:hover{
     background: #fff;
     border-color: var(--b2);
-    /*border-radius: 150px;*/
-    color: #fff;
+    border-radius: 150px;
+    color: #193efd;
 }
 .btn-primary {
     background: var(--b2);
@@ -927,6 +927,7 @@ textarea.form-event {
         width: 100%;
     }
 }
+<<<<<<< HEAD
 
         .EventTab-table {
             width: 100%;
@@ -977,6 +978,7 @@ textarea.form-event {
 .EventTab-head th:first-child { border-radius: 50px 0 0 50px; padding-left: 28px; }
 .EventTab-head th:last-child  { border-radius: 0 50px 50px 0; }
 
+=======
 /* Conteneur général : centre la boîte du profil */
 .profil-main {
     display: flex;
@@ -1216,4 +1218,30 @@ a.row-i {
 .calendrier a.jour:hover .infobulle,
 .calendrier a.jour:focus .infobulle {
     display: block;
+}
+
+/* ===== Accueil : flèches du calendrier ===== */
+.cal-nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--l);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--b);
+    text-decoration: none;
+    transition: background .15s ease, color .15s ease;
+}
+a.cal-nav:hover {
+    background: var(--b);
+    border-color: var(--b);
+    color: #fff;
+}
+.cal-nav.disabled {
+    color: #c3c8de;
+    background: var(--soft);
+    cursor: not-allowed;
 }

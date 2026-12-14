@@ -13,27 +13,85 @@ if (isset($_SESSION["id_utilisateur"])) {
     $evenements = (new EvenementRepository())->getAllEvenements();
     $offres = (new OffreRepository())->getAllOffres();
 
-    // ----- Calendrier du mois en cours -----
+    // ----- Offres : les plus récentes en premier, et nombre d'offres ouvertes -----
+    $offres = array_reverse($offres);
+    $nbOffresOuvertes = 0;
+    foreach ($offres as $offre) {
+        if ($offre->getEtat() != 2) {
+            $nbOffresOuvertes++;
+        }
+    }
+
+    // ----- Posts du forum général (comme dans forum.php, selon le rôle) -----
+    $role = $_SESSION['role'] ?? '';
+    $estAdmin = isset($_SESSION['statut_validation']) && $_SESSION['statut_validation'] == 'admin';
+    $peutVoirForum = ($estAdmin || $role == 'etudiant' || $role == 'alumni' || $role == 'entreprise');
+
+    $postsForum = [];
+    if ($peutVoirForum) {
+        $connexionBdd = (new Bdd())->getConnexionBdd();
+        $sql = "SELECT post.id_post, post.titre, post.date_post, utilisateur.nom, utilisateur.prenom,
+                       (SELECT COUNT(*) FROM reponse WHERE reponse.ref_post = post.id_post) AS nb_reponses
+                FROM post
+                INNER JOIN utilisateur ON post.ref_utilisateur = utilisateur.id_utilisateur
+                WHERE post.categorie_post = 'Général'
+                ORDER BY post.date_post DESC
+                LIMIT 3";
+        $req = $connexionBdd->prepare($sql);
+        $req->execute();
+        $postsForum = $req->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // ----- Calendrier -----
     $moisNoms = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
     $moisCourts = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 
-    $aujourdhui = date('j');                                  // jour du mois (1 à 31)
-    $mois = date('n');                                        // mois (1 à 12)
-    $annee = date('Y');
-    $nbJours = date('t');                                     // nombre de jours dans le mois
-    $premierJour = date('N', mktime(0, 0, 0, $mois, 1, $annee)); // 1 = lundi ... 7 = dimanche
+    // Mois affiché dans le CALENDRIER : 0 = mois en cours, 1 = mois suivant... jusqu'à 12.
+    // On accepte uniquement ces valeurs (donc jamais de mois passé). La LISTE reste toujours sur le mois en cours.
+    $decalage = 0;
+    if (isset($_GET['mois']) && in_array($_GET['mois'], ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'], true)) {
+        $decalage = $_GET['mois'];
+    }
+    $debutMois = mktime(0, 0, 0, date('n') + $decalage, 1, date('Y'));   // 1er jour du mois affiché
 
-    // On classe les évènements du mois par jour : [jour => [évènement, évènement...]]
-    $evenementsDuMois = [];
+    $aujourdhui = date('j');                  // jour du mois (1 à 31)
+    $moisCourant = date('n');                 // mois en cours (1 à 12)
+    $mois = date('n', $debutMois);            // mois affiché dans le calendrier
+    $annee = date('Y', $debutMois);
+    $nbJours = date('t', $debutMois);         // nombre de jours dans le mois affiché
+    $premierJour = date('N', $debutMois);     // 1 = lundi ... 7 = dimanche
+    $estMoisCourant = ($decalage == 0);
+
+    // On classe les évènements par jour : [jour => [évènement, évènement...]]
+    $evenementsDuMois = [];          // pour la LISTE (mois en cours)
+    $evenementsCalendrier = [];      // pour le CALENDRIER (mois affiché)
     $nbEvenementsMois = 0;
+    $nbEvenementsCalendrier = 0;
     foreach ($evenements as $evenement) {
         $dateEvenement = strtotime($evenement->getDateEvenement());
         if (date('n Y', $dateEvenement) == date('n Y')) {
             $evenementsDuMois[date('j', $dateEvenement)][] = $evenement;
             $nbEvenementsMois++;
         }
+        if (date('n Y', $dateEvenement) == date('n Y', $debutMois)) {
+            $evenementsCalendrier[date('j', $dateEvenement)][] = $evenement;
+            $nbEvenementsCalendrier++;
+        }
     }
     ksort($evenementsDuMois);
+    ksort($evenementsCalendrier);
+
+    // Liste à droite du calendrier : les 3 prochains évènements du mois en cours (à partir d'aujourd'hui)
+    $evenementsListe = [];
+    $nbEvenementsListe = 0;
+    foreach ($evenementsDuMois as $jourEvenement => $evenementsDuJour) {
+        foreach ($evenementsDuJour as $evenement) {
+            if ($jourEvenement >= $aujourdhui && $nbEvenementsListe < 3) {
+                $evenementsListe[$jourEvenement][] = $evenement;
+                $nbEvenementsListe++;
+            }
+        }
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -70,15 +128,8 @@ if (isset($_SESSION["id_utilisateur"])) {
                             </ul>
                         </div></li>
                 <?php }if((isset($_SESSION['statut_validation']) && $_SESSION['statut_validation'] == 'admin')||(isset($_SESSION['role']) && $_SESSION['statut_validation'] == 'gestionnaire')) { ?>
-                    <li class="nav-item"><div class="dropdown">
-                            <a class="nav-link text-decoration-none text-dark d-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">Administration<i class="bi bi-chevron-down"></i></a>
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" href="admin.php">Inscrits à valider</a></li>
-                                <li><a class="dropdown-item" href="gestionnaire.php">Gestionnaire</a></li>
-                                <li><a class="dropdown-item" href="admin_signalement.php">Signalement</a></li>
-                                <li><a class="dropdown-item" href="formation/tabFormation.php">Formation</a></li>
-                            </ul>
-                        </div></li>
+                    <li class="nav-item"><a class="nav-link" href="admin.php">Administration</a></li>
+                    <li class="nav-item"><a class="nav-link" href="admin_signalement.php">Signalement</a></li>
                 <?php } ?>
             </ul>
 
@@ -124,10 +175,29 @@ if (isset($_SESSION["id_utilisateur"])) {
 
             <!-- Calendrier -->
             <div class="col-lg-5">
-                <div class="box h-100">
+                <div class="box h-100" id="calendrier">
+                    <!-- Navigation : on peut aller vers les mois suivants (jusqu'à 12 mois), jamais avant le mois en cours -->
                     <div class="calendrier-titre">
-                        <h6 class="mb-0"><?= ucfirst($moisNoms[$mois - 1]) ?> <?= $annee ?></h6>
-                        <span class="tag"><?= $nbEvenementsMois ?> évènement<?= $nbEvenementsMois > 1 ? 's' : '' ?></span>
+                        <?php if ($decalage > 0): ?>
+                            <a class="cal-nav" href="accueil.php?mois=<?= $decalage - 1 ?>#calendrier" aria-label="Mois précédent"><i class="bi bi-chevron-left"></i></a>
+                        <?php else: ?>
+                            <span class="cal-nav disabled"><i class="bi bi-chevron-left"></i></span>
+                        <?php endif; ?>
+
+                        <h6 class="mb-0 text-center flex-grow-1"><?= ucfirst($moisNoms[$mois - 1]) ?> <?= $annee ?></h6>
+
+                        <?php if ($decalage < 12): ?>
+                            <a class="cal-nav" href="accueil.php?mois=<?= $decalage + 1 ?>#calendrier" aria-label="Mois suivant"><i class="bi bi-chevron-right"></i></a>
+                        <?php else: ?>
+                            <span class="cal-nav disabled"><i class="bi bi-chevron-right"></i></span>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="tag"><?= $nbEvenementsCalendrier ?> évènement<?= $nbEvenementsCalendrier > 1 ? 's' : '' ?></span>
+                        <?php if (!$estMoisCourant): ?>
+                            <a class="link-more" href="accueil.php#calendrier">Revenir au mois en cours</a>
+                        <?php endif; ?>
                     </div>
 
                     <div class="calendrier">
@@ -146,24 +216,25 @@ if (isset($_SESSION["id_utilisateur"])) {
                         <?php endfor; ?>
 
                         <!-- Un jour = une case.
-                             - jour avec évènement : lien vers la liste + infobulle (titre et lieu) au survol
+                             - jour avec évènement : infobulle (titre et lieu) au survol.
+                               Si l'évènement est dans la liste à droite, le lien y mène. Sinon (autre jour ou autre mois), il mène à la page Évènement.
                              - jour sans évènement : simple case -->
                         <?php for ($jour = 1; $jour <= $nbJours; $jour++): ?>
-                            <?php if (isset($evenementsDuMois[$jour])): ?>
-                                <a class="jour avec-event <?= $jour == $aujourdhui ? 'aujourdhui' : '' ?> <?= $jour < $aujourdhui ? 'passe' : '' ?>" href="#jour-<?= $jour ?>">
+                            <?php if (isset($evenementsCalendrier[$jour])): ?>
+                                <a class="jour avec-event <?= ($estMoisCourant && $jour == $aujourdhui) ? 'aujourdhui' : '' ?> <?= ($estMoisCourant && $jour < $aujourdhui) ? 'passe' : '' ?>" href="<?= ($estMoisCourant && isset($evenementsListe[$jour])) ? '#jour-' . $jour : 'evenement.php' ?>">
                                     <?= $jour ?>
-                                    <?php if (count($evenementsDuMois[$jour]) > 1): ?>
-                                        <small class="nb-event"><?= count($evenementsDuMois[$jour]) ?></small>
+                                    <?php if (count($evenementsCalendrier[$jour]) > 1): ?>
+                                        <small class="nb-event"><?= count($evenementsCalendrier[$jour]) ?></small>
                                     <?php endif; ?>
                                     <span class="infobulle">
-                                        <?php foreach ($evenementsDuMois[$jour] as $evenement): ?>
+                                        <?php foreach ($evenementsCalendrier[$jour] as $evenement): ?>
                                             <b><?= $evenement->getTitre() ?></b>
-                                            <em><?= $evenement->getDescription() ?></em>
+                                            <em><?= $evenement->getLieu() ?></em>
                                         <?php endforeach; ?>
                                     </span>
                                 </a>
                             <?php else: ?>
-                                <span class="jour <?= $jour == $aujourdhui ? 'aujourdhui' : '' ?> <?= $jour < $aujourdhui ? 'passe' : '' ?>"><?= $jour ?></span>
+                                <span class="jour <?= ($estMoisCourant && $jour == $aujourdhui) ? 'aujourdhui' : '' ?> <?= ($estMoisCourant && $jour < $aujourdhui) ? 'passe' : '' ?>"><?= $jour ?></span>
                             <?php endif; ?>
                         <?php endfor; ?>
                     </div>
@@ -173,44 +244,48 @@ if (isset($_SESSION["id_utilisateur"])) {
                         <span><i class="pastille claire"></i> Évènement passé</span>
                         <span><i class="pastille contour"></i> Aujourd'hui</span>
                     </div>
-                    <p class="small-t mb-0 mt-2">Survolez un jour coloré pour voir l'évènement, cliquez pour le retrouver dans la liste.</p>
+                    <p class="small-t mb-0 mt-2">
+                        Survolez un jour coloré pour voir l'évènement, cliquez pour y accéder.
+                    </p>
                 </div>
             </div>
 
             <!-- Liste des évènements du mois -->
             <div class="col-lg-7">
-                <div class="d-flex justify-content-between align-items-baseline mb-2">
-                    <h5 class="section-title">Évènements de <?= $moisNoms[$mois - 1] ?></h5>
-                    <a class="link-more" href="evenement.php">Voir tous les évènements →</a>
+                <div class="mb-2">
+                    <h5 class="section-title">Prochains évènements</h5>
                 </div>
 
-                <?php if ($nbEvenementsMois == 0): ?>
-                    <p class="muted">Aucun évènement prévu ce mois-ci.</p>
+                <?php if ($nbEvenementsListe == 0): ?>
+                    <p class="muted">Aucun évènement à venir ce mois-ci.</p>
                 <?php endif; ?>
 
-                <!-- Liste déroulante : on peut faire défiler les évènements du mois -->
-                <div class="liste-scroll">
-                    <?php foreach ($evenementsDuMois as $jourEvenement => $evenementsDuJour): ?>
-                        <!-- id="jour-N" : cible du clic sur le calendrier -->
-                        <div class="groupe-jour" id="jour-<?= $jourEvenement ?>">
-                            <?php foreach ($evenementsDuJour as $evenement): ?>
-                                <a class="row-i text-decoration-none <?= $jourEvenement < $aujourdhui ? 'passe' : '' ?>" href="evenement.php">
-                                    <div class="date">
-                                        <span class="d-block fs-5"><?= $jourEvenement ?></span>
-                                        <small><?= $moisCourts[$mois - 1] ?></small>
+                <!-- 3 évènements maximum, les plus proches d'abord -->
+                <?php foreach ($evenementsListe as $jourEvenement => $evenementsDuJour): ?>
+                    <!-- id="jour-N" : cible du clic sur le calendrier -->
+                    <div class="groupe-jour" id="jour-<?= $jourEvenement ?>">
+                        <?php foreach ($evenementsDuJour as $evenement): ?>
+                            <a class="row-i text-decoration-none" href="evenement.php">
+                                <div class="date">
+                                    <span class="d-block fs-5"><?= $jourEvenement ?></span>
+                                    <small><?= $moisCourts[$moisCourant - 1] ?></small>
+                                </div>
+                                <div class="flex-grow-1 min-w-0">
+                                    <h6 class="event-title"><?= $evenement->getTitre() ?></h6>
+                                    <div class="event-lieu">
+                                        <i class="bi bi-geo-alt"></i>
+                                        <span><?= $evenement->getLieu() ?></span>
                                     </div>
-                                    <div class="flex-grow-1 min-w-0">
-                                        <h6 class="event-title"><?= $evenement->getTitre() ?></h6>
-                                        <div class="event-lieu">
-                                            <i class="bi bi-geo-alt"></i>
-                                            <span><?= $evenement->getLieu() ?></span>
-                                        </div>
-                                    </div>
-                                    <span class="tag"><?= $evenement->getNbrPlaces() ?> places</span>
-                                </a>
-                            <?php endforeach; ?>
-                        </div>
-                    <?php endforeach; ?>
+                                </div>
+                                <span class="tag"><?= $evenement->getNbrPlaces() ?> places</span>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endforeach; ?>
+
+                <!-- Bouton vers la page Évènement -->
+                <div class="mt-2">
+                    <a class="btn btn-outline-primary" href="evenement.php">Voir tous les évènements</a>
                 </div>
             </div>
         </div>
@@ -226,13 +301,13 @@ if (isset($_SESSION["id_utilisateur"])) {
                 <?php $nbOffresAffichees = 0; ?>
                 <?php foreach ($offres as $offre): ?>
                     <?php
-                    // On n'affiche que les offres ouvertes, et au maximum 4
-                    if ($offre->getEtat() == 2 || $nbOffresAffichees == 4) {
+                    // On n'affiche que les offres ouvertes, et au maximum 3 (les plus récentes)
+                    if ($offre->getEtat() == 2 || $nbOffresAffichees == 3) {
                         continue;
                     }
                     $nbOffresAffichees++;
                     ?>
-                    <div class="col-md-6">
+                    <div class="col-12">
                         <article class="offer-card h-100">
                             <div class="logo-sq">
                                 <i class="bi bi-briefcase"></i>
@@ -261,7 +336,43 @@ if (isset($_SESSION["id_utilisateur"])) {
                     <p class="muted">Aucune offre ouverte pour le moment.</p>
                 <?php endif; ?>
             </div>
+
+            <!-- Bouton affiché seulement s'il reste des offres non affichées -->
+            <?php if ($nbOffresOuvertes > 3): ?>
+                <div class="text-center mt-3">
+                    <a class="btn btn-outline-primary" href="offre.php">Voir les autres offres (<?= $nbOffresOuvertes - 3 ?>)</a>
+                </div>
+            <?php endif; ?>
         </section>
+
+        <!-- ============ Forum général ============ -->
+        <?php if ($peutVoirForum): ?>
+            <section class="mt-5">
+                <div class="d-flex justify-content-between align-items-baseline mb-3">
+                    <h5 class="section-title">Posts du forum général</h5>
+                    <a class="link-more" href="forum.php?categorie_post=G%C3%A9n%C3%A9ral">Voir le forum →</a>
+                </div>
+
+                <?php if (empty($postsForum)): ?>
+                    <p class="muted">Aucun post dans le forum général pour le moment.</p>
+                <?php endif; ?>
+
+                <?php foreach ($postsForum as $post): ?>
+                    <a class="row-i text-decoration-none" href="sujet.php?id=<?= $post['id_post'] ?>">
+                        <div class="logo-sq">
+                            <i class="bi bi-chat-dots"></i>
+                        </div>
+                        <div class="flex-grow-1 min-w-0">
+                            <h6 class="event-title"><?= $post['titre'] ?></h6>
+                            <div class="small-t">
+                                Par <?= $post['prenom'] . ' ' . $post['nom'] ?> · <?= date('d/m/Y', strtotime($post['date_post'])) ?>
+                            </div>
+                        </div>
+                        <span class="tag"><?= $post['nb_reponses'] ?> réponse<?= $post['nb_reponses'] > 1 ? 's' : '' ?></span>
+                    </a>
+                <?php endforeach; ?>
+            </section>
+        <?php endif; ?>
 
     <?php else: ?>
 

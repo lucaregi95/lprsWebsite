@@ -22,7 +22,6 @@ if (isset($_POST['titre'], $_POST['description'], $_POST['lieu'], $_POST['nbr_pl
     $lng         = (float) $_POST['lng'];
     $date_evenement = $_POST['date_evenement'];
     $id_user     = (int) $_SESSION['id_utilisateur'];
-    $ref_professeur = $_POST['ref_professeur'];
 
     if ($titre !== '' && $nbr_places > 0) {
         $evenement  = new Evenement(null, $titre, $description, $lieu, $nbr_places, $date_evenement, $lat, $lng);
@@ -33,20 +32,17 @@ if (isset($_POST['titre'], $_POST['description'], $_POST['lieu'], $_POST['nbr_pl
         $part= new Participe(1,$id_user,$idEvenement);
         $repo->ajouterParticipe($part);
 
-        if(!($ref_professeur = null)){
+        // Co-organisateurs choisis dans le formulaire (professeur, alumni, partenaire).
+        // Chacun est enregistré comme le créateur : est_orga = 1 (organisateur).
+        $organisateurs = [$id_user];   // ids déjà enregistrés, pour ne jamais ajouter deux fois la même personne
+        foreach (['ref_professeur', 'ref_alumni', 'ref_partenaire'] as $champ) {
+            $ref_coorganisateur = $_POST[$champ] ?? '';   // vide si le champ n'existe pas ou n'a pas été choisi
 
-            $prof= new Participe(1,$ref_professeur,$idEvenement);
-            $repo->ajouterParticipe($part);
-        }
-        if( !($ref_alumni= null)){
-
-            $almn= new Participe(1,$ref_alumni,$idEvenement);
-            $repo->ajouterParticipe($part);
-        }
-        if( !($ref_partenaire= null)){
-
-            $parten= new Participe(1,$ref_partenaire,$idEvenement);
-            $repo->ajouterParticipe($part);
+            if ($ref_coorganisateur !== '' && !in_array($ref_coorganisateur, $organisateurs)) {
+                $coorganisateur = new Participe(1, $ref_coorganisateur, $idEvenement);
+                $repo->ajouterParticipe($coorganisateur);
+                $organisateurs[] = $ref_coorganisateur;
+            }
         }
     }
 }

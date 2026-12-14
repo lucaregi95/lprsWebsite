@@ -38,6 +38,18 @@ if(!(isset($_SESSION['id_utilisateur']))){
     $req->execute([':role' => 'professeur']);
     $profUtilisateurs = $req->fetchAll(PDO::FETCH_ASSOC);   // tableau de lignes : un professeur par ligne
 
+    // Liste de tous les utilisateurs dont le rôle est "alumni" (sauf l'utilisateur connecté)
+    $sql = "SELECT id_utilisateur, nom, prenom FROM v_utilisateurwithrole WHERE role = :role COLLATE utf8mb4_unicode_ci AND id_utilisateur != :id";
+    $req = $connexionBdd->prepare($sql);
+    $req->execute([':role' => 'alumni', ':id' => $idUser]);
+    $alumniUtilisateurs = $req->fetchAll(PDO::FETCH_ASSOC);
+
+    // Liste de tous les utilisateurs dont le rôle est "partenaire" (sauf l'utilisateur connecté)
+    $sql = "SELECT id_utilisateur, nom, prenom FROM v_utilisateurwithrole WHERE role = :role COLLATE utf8mb4_unicode_ci AND id_utilisateur != :id";
+    $req = $connexionBdd->prepare($sql);
+    $req->execute([':role' => 'partenaire', ':id' => $idUser]);
+    $partenaireUtilisateurs = $req->fetchAll(PDO::FETCH_ASSOC);
+
 
     function nbInscrits($idevent) {
         $connexionBdd = (new Bdd())->getConnexionBdd();
@@ -206,6 +218,39 @@ if(!(isset($_SESSION['id_utilisateur']))){
                                         <?php endforeach; ?>
                                     </select>
                                     <small class="form-hint">Un professeur doit faire partie des organisateurs pour que l'évènement soit publié.</small>
+                                </div>
+                            <?php else: ?>
+                                <div class="mb-3">
+                                    <label class="form-label" for="add-alumni">Alumni organisateur</label>
+                                    <select class="form-event" id="add-alumni" name="ref_alumni">
+                                        <option value="" disabled selected>Choisir un alumni</option>
+                                        <?php foreach ($alumniUtilisateurs as $alumniUtilisateur): ?>
+                                            <option value="<?= $alumniUtilisateur['id_utilisateur'] ?>"><?= $alumniUtilisateur['prenom'] . ' ' . $alumniUtilisateur['nom'] ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label" for="add-partenaire">Partenaire organisateur</label>
+                                    <select class="form-event" id="add-partenaire" name="ref_partenaire">
+                                        <option value="" disabled selected>Choisir un partenaire</option>
+                                        <?php foreach ($partenaireUtilisateurs as $partenaireUtilisateur): ?>
+                                            <option value="<?= $partenaireUtilisateur['id_utilisateur'] ?>"><?= $partenaireUtilisateur['prenom'] . ' ' . $partenaireUtilisateur['nom'] ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label" for="add-prof">Professeur organisateur</label>
+                                    <select class="form-event" id="add-prof" name="ref_professeur">
+                                        <option value="" disabled selected>Choisir un professeur</option>
+                                        <?php foreach ($profUtilisateurs as $profUtilisateur): ?>
+                                            <?php if ($profUtilisateur['id_utilisateur'] != $idUser): ?>
+                                                <option value="<?= $profUtilisateur['id_utilisateur'] ?>"><?= $profUtilisateur['prenom'] . ' ' . $profUtilisateur['nom'] ?></option>
+                                            <?php endif; ?>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <small class="form-hint">Vous pouvez ajouter des co-organisateurs de profils différents.</small>
                                 </div>
                             <?php endif; ?>
                         </div>
@@ -594,16 +639,16 @@ if(!(isset($_SESSION['id_utilisateur']))){
                                                     <tr class="EventTab-row">
                                                         <?php if ($peutModifier): ?>
                                                         <?php else: ?>
-                                                        <td class="EventTab"><?= ($inscritsDeLevent['nom']); ?></td>
-                                                        <td class="EventTab"><?= ($inscritsDeLevent['prenom']); ?></td>
-                                                        <td class="EventTab"><?= ($inscritsDeLevent['email']); ?></td>
-                                                        <td class="EventTab">
-                                                            <form method="POST" action="../src/traitement/suppParticipe.php">
-                                                                <input type="hidden" name="id_evenement" value="<?=  $evenement->getIdEvenement() ?>">
-                                                                <input type="hidden" name="id_user" value="<?= $inscritsDeLevent['id_utilisateur'] ?>">
-                                                                <button class="btn btn-outline-danger">Supprimer</button>
-                                                            </form>
-                                                        </td>
+                                                            <td class="EventTab"><?= ($inscritsDeLevent['nom']); ?></td>
+                                                            <td class="EventTab"><?= ($inscritsDeLevent['prenom']); ?></td>
+                                                            <td class="EventTab"><?= ($inscritsDeLevent['email']); ?></td>
+                                                            <td class="EventTab">
+                                                                <form method="POST" action="../src/traitement/suppParticipe.php">
+                                                                    <input type="hidden" name="id_evenement" value="<?=  $evenement->getIdEvenement() ?>">
+                                                                    <input type="hidden" name="id_user" value="<?= $inscritsDeLevent['id_utilisateur'] ?>">
+                                                                    <button class="btn btn-outline-danger">Supprimer</button>
+                                                                </form>
+                                                            </td>
                                                         <?php endif; ?>
                                                     </tr>
                                                 <?php } ?>
