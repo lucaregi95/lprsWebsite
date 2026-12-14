@@ -35,7 +35,7 @@ if (isset($_POST['ref_signale'], $_POST['titre'], $_POST['contenu'])) {
         'titre'         => $_POST['titre'],
         'contenu'       => $_POST['contenu']
     ]);
-    header("Location: sujet.php?id=" . (int)$id_post);
+    header("Location: sujet.php?id=" . $id_post);
     exit();
 }
 $stmt2 = $connexionBdd->prepare(" SELECT r.*, u.nom FROM reponse AS r INNER JOIN utilisateur  AS  u ON r.ref_utilisateur = u.id_utilisateur WHERE r.ref_post = :id ORDER BY r.datetime_reponse ASC");

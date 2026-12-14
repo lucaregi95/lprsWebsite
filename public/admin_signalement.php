@@ -22,7 +22,7 @@ $recherche = $_GET['recherche'] ?? '';
 
 
 $sql = "SELECT s.id_signalement, s.titre, s.contenu, s.date AS date_signalement,
-               a.nom AS nom_auteur, c.nom AS nom_signale
+               a.nom AS nom_auteur, c.nom AS nom_signale , 
         FROM signalement s
         INNER JOIN utilisateur a ON s.ref_signalant = a.id_utilisateur
         INNER JOIN utilisateur c ON s.ref_signale = c.id_utilisateur
@@ -76,12 +76,13 @@ $signalements = $req->fetchAll(PDO::FETCH_ASSOC);
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                 <tr>
-                    <th>#</th>
-                    <th>Date</th>
-                    <th>Signalé par</th>
+                    <th>Réponse</th>
                     <th>Utilisateur signalé</th>
-                    <th>Motif</th>
-                    <th>Détails</th>
+                    <th>Signalé par</th>
+                    <th>Titre</th>
+                    <th>Contenu</th>
+                    <th>Date</th>
+                    <th>Id</th>
                     <th class="text-end">Action</th>
                 </tr>
                 </thead>
@@ -93,15 +94,16 @@ $signalements = $req->fetchAll(PDO::FETCH_ASSOC);
                 <?php else: ?>
                     <?php foreach ($signalements as $s): ?>
                         <tr>
-                            <td><?= (int)$s['id_signalement'] ?></td>
-                            <td class="text-muted small"><?= htmlspecialchars($s['date_signalement']) ?></td>
+                            <td><?= htmlspecialchars($s['reponse']) ?></td>
                             <td><?= htmlspecialchars($s['nom_auteur']) ?></td>
                             <td><span class="badge bg-danger"><?= htmlspecialchars($s['nom_signale']) ?></span></td>
                             <td class="fw-semibold"><?= htmlspecialchars($s['titre']) ?></td>
                             <td><?= nl2br(htmlspecialchars($s['contenu'])) ?></td>
+                            <td class="text-muted small"><?= htmlspecialchars($s['date_signalement']) ?></td>
+                            <td><?= $s['id_signalement'] ?></td>
                             <td class="text-end">
                                 <form method="post" onsubmit="return confirm('Supprimer ce signalement ?')">
-                                    <input type="hidden" name="id_signalement" value="<?= (int)$s['id_signalement'] ?>">
+                                    <input type="hidden" name="id_signalement" value="<?= $s['id_signalement'] ?>">
                                     <button type="submit" name="supprimer" class="btn btn-outline-danger btn-sm">Supprimer</button>
                                 </form>
                             </td>
