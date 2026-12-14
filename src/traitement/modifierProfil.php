@@ -17,8 +17,8 @@ require_once "../../src/model/Professeur.php";
 
 
 if (!isset($_SESSION['id_utilisateur'])) {
-//    header("Location: connexion.php");
-//    exit;
+    header("Location: connexion.php");
+    exit;
 }
 
 if (!isset($_POST['prenom'])) {
@@ -26,15 +26,15 @@ if (!isset($_POST['prenom'])) {
    exit;
 }
 
-$utilisateurRepo = new EtudiantRepository();
+
 switch ($_SESSION['role']) {
     case 'etudiant':
-        $repo = new EtudiantRepository();
+        $utilisateurRepo = new EtudiantRepository();
         $etudiant = $utilisateurRepo->getEtudiant($_POST['id_utilisateur']);
         $etudiant->setNom($_POST['nom']);
         $etudiant->setPrenom($_POST['prenom']);
         $etudiant->setEmail($_POST['email']);
-        $repo->modifierEtudiant($etudiant);
+        $utilisateurRepo->modifierEtudiant($etudiant);
         break;
 
     case 'alumni':
@@ -56,7 +56,6 @@ switch ($_SESSION['role']) {
 }
 
 
-$utilisateurRepo->modifierEtudiant($etudiant);
 
 header("Location: ../../public/profil.php?succes=modifier");
 exit;

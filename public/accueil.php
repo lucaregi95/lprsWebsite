@@ -70,8 +70,15 @@ if (isset($_SESSION["id_utilisateur"])) {
                             </ul>
                         </div></li>
                 <?php }if((isset($_SESSION['statut_validation']) && $_SESSION['statut_validation'] == 'admin')||(isset($_SESSION['role']) && $_SESSION['statut_validation'] == 'gestionnaire')) { ?>
-                    <li class="nav-item"><a class="nav-link" href="admin.php">Administration</a></li>
-                    <li class="nav-item"><a class="nav-link" href="admin_signalement.php">Signalement</a></li>
+                    <li class="nav-item"><div class="dropdown">
+                            <a class="nav-link text-decoration-none text-dark d-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">Administration<i class="bi bi-chevron-down"></i></a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="admin.php">Inscrits à valider</a></li>
+                                <li><a class="dropdown-item" href="gestionnaire.php">Gestionnaire</a></li>
+                                <li><a class="dropdown-item" href="admin_signalement.php">Signalement</a></li>
+                                <li><a class="dropdown-item" href="formation/tabFormation.php">Formation</a></li>
+                            </ul>
+                        </div></li>
                 <?php } ?>
             </ul>
 
