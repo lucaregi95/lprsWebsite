@@ -11,7 +11,7 @@ if($userVerif!=null){
 
 if(isset($_POST['type'])){
 
-    // Rattachement / création de la fiche entreprise (alumni et partenaire)
+    // Rattachement a une entreprise
     if ($_POST['type'] == 'alumni' || $_POST['type'] == 'partenaire') {
         require_once "../src/traitement/resoudreEntreprise.php";
         $resultat = resoudreEntreprise($_POST, $_POST['type'] == 'partenaire');
