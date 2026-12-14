@@ -38,6 +38,7 @@ session_start();
                     <li class="nav-item"><div class="dropdown">
                             <a class="nav-link text-decoration-none text-dark d-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">Administration<i class="bi bi-chevron-down"></i></a>
                             <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="admin.php">Inscrits à valider</a></li>
                                 <li><a class="dropdown-item" href="gestionnaire.php">Gestionnaire</a></li>
                                 <li><a class="dropdown-item" href="admin_signalement.php">Signalement</a></li>
                                 <li><a class="dropdown-item" href="formation/tabFormation.php">Formation</a></li>

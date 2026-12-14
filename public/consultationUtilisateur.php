@@ -194,8 +194,8 @@ switch($_POST["role"]) {
 
                             </div>
                         <?php }
-                            break;?>
-                        <?php case "professeur":
+                            break;
+                         case "professeur":
                             require_once "../src/model/ProfesseurFormation.php";
                             require_once "../src/repository/ProfesseurFormationRepository.php";
                             require_once "../src/model/Formation.php";
@@ -203,6 +203,7 @@ switch($_POST["role"]) {
                             $repProfForm=new ProfesseurFormationRepository();
                             $repFormation=new FormationRepository();
                             $pf=$repProfForm->getFormationsByProfesseur($_POST["id"]);
+                            if($pf!=null){
                             $idFormations=array();
                             foreach($pf as $pf2) {
                                 $idFormations[]=$pf2->getRefFormation();
@@ -211,24 +212,89 @@ switch($_POST["role"]) {
                             <div class="col-md-6">
                                 <label class="form-label small-t" for="classe">Formation(s)</label>
                                 <?php foreach ($idFormations as $idFormation) {?>
-                                    <input class="form-control form-control-sm" type="text" id="classe" value="<?= $repFormation->getFormation($idFormation)->getNomFormation() ?>" readonly/>
+                                    <input class="form-control form-control-sm" type="text" id="formation" value="<?= $repFormation->getFormation($idFormation)->getNomFormation() ?>" readonly/>
                                 <?php }?>
                             </div>
+                            <?php }else{ ?>
+                        <div class="col-md-6">
+                            <label class="form-label small-t" for="formation">Formation(s)</label>
+                            <input class="form-control form-control-sm" type="text" id="formation"
+                                    readonly placeholder="Pas de formation"/>
+                        </div><?php } ?>
                                 <div class="col-md-6">
-                                    <label class="form-label small-t" for="promotion">Promotion</label>
-                                    <input class="form-control form-control-sm" type="text" id="promotion"
-                                           value="<?= htmlspecialchars((string) $user->getSpecialite(), ENT_QUOTES) ?>" readonly/>
+                                    <label class="form-label small-t" for="specialite">Spécialité</label>
+                                    <input class="form-control form-control-sm" type="text" id="specialite"
+                                           value="<?= htmlspecialchars((string) $user->getSpecialite(), ENT_QUOTES) ?>" placeholder="Pas de spécialité"/>
                                 </div>
 
 
                             </div>
                             <?php break; ?>
 
-                        <?php case "etudiant":?>
+                        <?php case "etudiant":
+                            require_once "../src/model/Formation.php";
+                            require_once "../src/repository/FormationRepository.php";
+                            require_once "../src/model/Promotion.php";
+                            require_once "../src/repository/PromotionRepository.php";
+                            $repForm=new FormationRepository();
+                            $repProm=new PromotionRepository();
+                            $promotion=$repProm->getPromotion($user->getRefPromotion());
+                            $formation=$repForm->getFormation($user->getRefFormation());
+                            ?>
+                            <div class="col-12">
+                                <label class="form-label small-t">
+                                    CV
+                                </label>
+                                <input class="form-control form-control-sm" type="file"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small-t" for="ref_promotion">Promotion</label>
+                                <input class="form-control form-control-sm" type="text" id="ref_promotion" value="<?= $promotion->getAnnee() ?>" readonly/>
 
-                        <?php case "partenaire":?>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small-t" for="ref_formation">Formation</label>
+                                <input class="form-control form-control-sm" type="text" id="ref_formation" value="<?= $formation->getNomFormation() ?>" readonly/>
 
-                        <?php case "gestionnaire":?>
+                            </div>
+
+
+                        <?php break; case "partenaire":
+                            require_once "../src/model/Entreprise.php";
+                            require_once "../src/repository/EntrepriseRepository.php";
+                            if ($user->getRefEntreprise() != null){
+                                $etpRep=new EntrepriseRepository();
+                                $entreprise=$etpRep->getEntreprise($user->getRefEntreprise());
+                            }else{
+                                $entreprise=null;
+                            }?>
+                            <div class="col-md-6">
+                                <label class="form-label small-t" for="poste_occupe">Poste occupé</label>
+                                <input class="form-control form-control-sm" type="text" id="poste_occupe" value="<?= $user->getPosteOccupe() ?>" readonly/>
+
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small-t" for="poste_occupe">Motif d'inscription</label>
+                                <input class="form-control form-control-sm" type="text" id="poste_occupe" value="<?= $user->getMotifInscription() ?>" readonly/>
+
+                            </div>
+                            <?php if(isset($entreprise)){?>
+                            <div class="col-md-6">
+                                <label class="form-label small-t" for="ref_entreprise">Entreprise</label>
+                                <input class="form-control form-control-sm" type="text" id="ref_entreprise" value="<?= $entreprise->getNomEntreprise() ?>" readonly/>
+
+                            </div>
+                        <?php }else{?>
+                            <div class="col-md-6">
+                                <label class="form-label small-t" for="ref_entreprise">Entreprise</label>
+                                <input class="form-control form-control-sm" type="text" id="ref_entreprise" value="Pas d'entreprise" readonly/>
+
+                            </div>
+                        <?php }
+                            break;
+
+
+                       case "gestionnaire":?>
 
                         <?php default:?>
 

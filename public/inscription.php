@@ -135,7 +135,7 @@ if ($_GET['erreur']=='email'){
                                 <label class="form-label small-t">
                                     Formation
                                 </label>
-                                <select class="form-select form-select-sm" name="ref_formation" id="ref_formation" >
+                                <select class="form-select form-select-sm" name="ref_formation" id="ref_formation" required>
                                     <?php foreach ($formations as $formation) {?>
                                         <option value="<?=$formation->getIdFormation()?>">
                                             <?=$formation->getNomFormation()?>
@@ -147,7 +147,7 @@ if ($_GET['erreur']=='email'){
                                 <label class="form-label small-t">
                                     Promotion
                                 </label>
-                                <select class="form-select form-select-sm" name="ref_promotion" id="ref_promotion" >
+                                <select class="form-select form-select-sm" name="ref_promotion" id="ref_promotion" required>
                                     <?php foreach ($promotions as $promotion) {?>
                                         <option value="<?=$promotion->getIdPromotion()?>">
                                             <?=$promotion->getAnnee()?>
