@@ -17,7 +17,7 @@ LPRSWebsite est un site web dédié à la gestion des anciens élèves (alumni) 
 *Veuillez noter que composer doit être deja installé dans votre système*
 3. Télécharger la Base de donnée (BDD) : "Nom à donner"
 4. Importez la BDD dans phpMyAdmin
-5. Creer un dossier config dans la racine du projet, dans ce dernier ajouter un fichier php : `mail`
+5. Creer un dossier `config` dans la racine du projet, dans ce dernier, ajouter un fichier php : `mail.php`
 6. Dans ce fichier, ajouter ce qui suit : <br>
    ```
    <?php

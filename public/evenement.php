@@ -170,7 +170,7 @@ if(!(isset($_SESSION['id_utilisateur']))){
                                 <textarea class="form-event" id="description" name="description" required></textarea>
                             </div>
 
-                            <input type="hidden" name="lieu">
+                            <input type="hidden" name="lieu" required>
 
                             <!-- Recherche + carte -->
                             <div class="mb-3">
@@ -299,6 +299,11 @@ if(!(isset($_SESSION['id_utilisateur']))){
                         $lat = $evenement->getLat();
                         $lng = $evenement->getLng();
                         $aPosition = ($lat !== null && $lat !== '' && $lng !== null && $lng !== '');
+
+                        $sql="SELECT u.id_utilisateur, u.nom,u.prenom,u.email FROM  participe as p INNER JOIN `utilisateur` as u  on p.ref_utilisateur = u.id_utilisateur  Where p.ref_evenement = :id";
+                        $req = $connexionBdd->prepare($sql);
+                        $req->execute([':id'=>$evenement->getIdEvenement()]);
+                        $listesInscrit = $req->fetchAll();
                         ?>
 
                         <!-- Card évènement -->
@@ -344,6 +349,12 @@ if(!(isset($_SESSION['id_utilisateur']))){
                                 </div>
 
                                 <div class="event-foot">
+                                    <?php if ($peutModifier): ?>
+                                        <button type="button" class="btn btn-success btn-sm"
+                                                data-bs-toggle="modal" data-bs-target="#inscrit<?= $id ?>">
+                                            Voir inscrit
+                                        </button>
+                                    <?php endif; ?>
                                     <?php if ($peutApercu): ?>
                                         <button type="button" class="btn btn-outline-secondary btn-sm"
                                                 data-bs-toggle="modal" data-bs-target="#preview<?= $id ?>">
@@ -545,12 +556,71 @@ if(!(isset($_SESSION['id_utilisateur']))){
 
                                         <div class="modal-footer">
                                             <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
-                                            <button type="submit" class="btn btn-primary">Enregistrer</button>
+                                            <button type="submit" class="btn btn-success">Enregistrer</button>
                                         </div>
                                     </form>
                                 </div>
                             </div>
                         </div>
+
+
+                        <div class="modal fade inscrit-modal" id="inscrit<?= $id ?>" tabindex="-1" aria-hidden="true"
+                             data-lat="<?= $lat ?>" data-lng="<?= $lng ?>">
+                            <div class="modal-dialog modal-dialog-centered modal-lg">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <div class="min-w-0">
+                                            <div class="eyebrow">Inscrit à l'évènement</div>
+                                            <h5 class="modal-title"><?= $evenement->getTitre() ?></h5>
+                                        </div>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                                    </div>
+
+                                    <div class="modal-body">
+
+                                        <div class="table-responsive">
+                                            <table class="EventTab-table">
+                                                <thead>
+                                                <tr class="EventTab-head">
+                                                    <th>nom</th>
+                                                    <th>prenom</th>
+                                                    <th>email</th>
+                                                    <th>id</th>
+                                                    <th>désinscrire</th>
+                                                </tr>
+                                                </thead>
+                                                <tbody>
+                                                <?php foreach ($listesInscrit as $inscritsDeLevent) {?>
+                                                    <tr class="EventTab-row">
+                                                        <?php if ($peutModifier): ?>
+                                                        <?php else: ?>
+                                                        <td class="EventTab"><?= ($inscritsDeLevent['nom']); ?></td>
+                                                        <td class="EventTab"><?= ($inscritsDeLevent['prenom']); ?></td>
+                                                        <td class="EventTab"><?= ($inscritsDeLevent['email']); ?></td>
+                                                        <td class="EventTab">
+                                                            <form method="POST" action="../src/traitement/suppParticipe.php">
+                                                                <input type="hidden" name="id_evenement" value="<?=  $evenement->getIdEvenement() ?>">
+                                                                <input type="hidden" name="id_user" value="<?= $inscritsDeLevent['id_utilisateur'] ?>">
+                                                                <button class="btn btn-outline-danger">Supprimer</button>
+                                                            </form>
+                                                        </td>
+                                                        <?php endif; ?>
+                                                    </tr>
+                                                <?php } ?>
+                                                </tbody>
+                                            </table>
+                                        </div>
+
+                                    </div>
+
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Fermer</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
                     <?php endforeach; ?>
                 </div>
             </div>

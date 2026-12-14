@@ -18,28 +18,26 @@ if(!isset($_SESSION['nom']) || !isset($_SESSION['prenom'])){
 $id_post = $_GET['id'];
 $ref_utilisateur = $_SESSION['id_utilisateur'];
 
-// Récupère le sujet avec les infos de son auteur (pseudo et rôle)
+
 $connexion = $connexionBdd->prepare("SELECT v.*, p.* FROM post AS p INNER JOIN v_utilisateurwithrole AS v ON p.ref_utilisateur = v.id_utilisateur WHERE p.id_post = :id");
 $connexion->execute(["id" => $id_post]);
 $sujet = $connexion->fetch(PDO::FETCH_ASSOC);
 
-// Traitement de la soumission d'une réponse
-if(isset($_POST['submit_btn'])){
-    $contenu = $_POST['contenu'];
-    $date    = date('Y-m-d');
-    $sql = "INSERT INTO reponse (contenu, datetime_reponse, ref_utilisateur, ref_post)  VALUES (:contenu, :datetime_reponse, :ref_utilisateur, :ref_post)";
-    $query = $connexionBdd->prepare($sql);
+
+if (isset($_POST['ref_signale'], $_POST['titre'], $_POST['contenu'])) {
+    $query = $connexionBdd->prepare(
+        "INSERT INTO signalement (ref_signalant, ref_signale, titre, contenu, date)
+         VALUES (:ref_signalant, :ref_signale, :titre, :contenu, NOW())"
+    );
     $query->execute([
-        "contenu"      => $contenu,
-        "datetime_reponse" => $date,
-        "ref_utilisateur"  => $ref_utilisateur,
-        "ref_post"    => $id_post,
+        'ref_signalant' => $ref_utilisateur,
+        'ref_signale'   => $_POST['ref_signale'],
+        'titre'         => $_POST['titre'],
+        'contenu'       => $_POST['contenu']
     ]);
-    header("Location: sujet.php?id=$id_post");
+    header("Location: sujet.php?id=" . $id_post);
     exit();
 }
-
-// Récupère toutes les réponses du sujet triées du plus ancien au plus récent
 $stmt2 = $connexionBdd->prepare(" SELECT r.*, u.nom FROM reponse AS r INNER JOIN utilisateur  AS  u ON r.ref_utilisateur = u.id_utilisateur WHERE r.ref_post = :id ORDER BY r.datetime_reponse ASC");
 $stmt2->execute(["id" => $id_post]);
 $reponses = $stmt2->fetchAll(PDO::FETCH_ASSOC);
@@ -47,15 +45,14 @@ $reponses = $stmt2->fetchAll(PDO::FETCH_ASSOC);
 
 if(isset($_POST['ref_signale']) && isset($_POST['contenu'])) {
     $sqlSignalement = "INSERT INTO signalement (ref_signalant, ref_signale, contenu, date, titre) VALUES (:ref_signalant, :ref_signale, :contenu, CURDATE(), :titre)";
-    $querySignalement = $connexion->prepare($sqlSignalement);
+    $querySignalement = $connexionBdd->prepare($sqlSignalement);
     $querySignalement->execute([
         'ref_signalant' => $_SESSION['id'],
         'ref_signale' => $_POST['ref_signale'],
         'contenu' => $_POST['contenu'],
-        'titre' => $_POST['titre']
+        'titre' => $_POST['titre'],
+        'date' => date('Y-m-d')
     ]);
-
-
 }
 ?>
 
@@ -113,8 +110,8 @@ if(isset($_POST['ref_signale']) && isset($_POST['contenu'])) {
                 <div class="collapse mt-3" id="signal<?= $i ?>">
                     <form method="post" class="border border-danger rounded p-3 bg-danger-subtle">
                         <input type="hidden" name="ref_signale" value="<?= (int)$reponse['ref_utilisateur'] ?>">
-                        <input type="text" name="titre" class="form-control form-control-sm mb-2" placeholder="Motif" required>
-                        <textarea name="contenu" rows="2" class="form-control form-control-sm mb-2" placeholder="Détails" required></textarea>
+                        <input type="text" name="titre" class="form-control form-control-sm mb-2" placeholder="Titre" required>
+                        <textarea name="contenu" rows="2" class="form-control form-control-sm mb-2" placeholder="Contenu" required></textarea>
                         <button type="submit" class="btn btn-danger btn-sm">Envoyer le signalement</button>
                     </form>
                 </div>

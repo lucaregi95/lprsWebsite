@@ -73,8 +73,8 @@ body{
 .btn-primary:hover{
     background: #fff;
     border-color: var(--b2);
-    border-radius: 150px;
-    color: #193efd;
+    /*border-radius: 150px;*/
+    color: #fff;
 }
 .btn-primary {
     background: var(--b2);
@@ -927,6 +927,58 @@ textarea.form-event {
         width: 100%;
     }
 }
+<<<<<<< HEAD
+
+.EventTab-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 12px;
+}
+
+
+.EventTab {
+    background: rgba(111, 107, 255, 0.32);
+    padding: 16px 18px;
+    vertical-align: middle;
+    border-top: 1px solid #dadada;
+    border-bottom: 1px solid #dddddd;
+    box-shadow: 0 8px 14px -10px rgba(79, 140, 255, 0.45);
+    transition: background 0.2s;
+}
+
+
+.EventTab:first-child {
+    border-left: 1px solid #ededed;
+    border-radius: 45px 0 0 45px;
+    padding-left: 28px;
+}
+
+
+.EventTab:last-child {
+    border-right: 1px solid rgba(0, 0, 0, 0.09);
+    border-radius: 0 45px 45px 0;
+    padding-right: 28px;
+}
+
+.EventTab-row .EventTab {
+    background: #ffffff;
+}
+.EventTab-row:hover .EventTab {
+    background: #dbeafe;
+}
+
+
+.EventTab-head th {
+    background: #6f6bff;
+    color: #fff;
+    font-weight: 600;
+    padding: 14px 18px;
+    text-align: left;
+}
+.EventTab-head th:first-child { border-radius: 50px 0 0 50px; padding-left: 28px; }
+.EventTab-head th:last-child  { border-radius: 0 50px 50px 0; }
+
+=======
 /* Conteneur général : centre la boîte du profil */
 .profil-main {
     display: flex;
@@ -1000,3 +1052,4 @@ textarea.form-event {
         padding: 20px 16px;
     }
 }
+>>>>>>> f0150d49b5eb266bcbd2703cf97c0df2e0736697

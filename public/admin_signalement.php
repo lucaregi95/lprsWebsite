@@ -1,75 +1,130 @@
 <?php
-session_start ();
 require_once '../bdd/bdd.php';
-require_once 'sujet.php';
+session_start();
 
-
-if (!isset($_SESSION['nom']) || !isset($_SESSION['prenom']) || !isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
-    header("location:../connexion.php");
+if (!isset($_SESSION['nom']) || !isset($_SESSION['prenom']) || !isset($_SESSION['statut_validation']) || $_SESSION['statut_validation'] !== 'admin') {
+    header("location:connexion.php");
     exit();
 }
 
+$bdd = new Bdd();
+$connexionBdd = $bdd->getConnexionBdd();
 
-if (isset($_POST['supprimer']) && isset($_POST['id_post'])) {
-    $id_sujet = (int)$_POST['id_post'];
-
-    $sqlDelRep = "DELETE FROM reponse WHERE ref_post = :id";
-    $qDelRep = $connexion->prepare($sqlDelRep);
-    $qDelRep->execute(['id' => $id_sujet]);
-
-    // Puis supprime le sujet lui-même
-    $sqlDel = "DELETE FROM post WHERE id_post = :id";
-    $qDel = $connexion->prepare($sqlDel);
-    $qDel->execute(['id' => $id_post]);
-
-
-    header("location:forum_admin.php?supprime=1");
+if (isset($_POST['supprimer']) && isset($_POST['id_signalement'])) {
+    $req = $connexionBdd->prepare("DELETE FROM signalement WHERE id_signalement = :id");
+    $req->execute(['id' => $_POST['id_signalement']]);
+    header("location:admin_signalements.php?supprime=1");
     exit();
 }
 
-// Récupère les filtres depuis l'URL (GET)
-if (isset($_GET['recherche'])) {
-    $recherche = $_GET['recherche'];
-} else {
-    $recherche = '';
-}
-if (isset($_GET['categorie'])) {
-    $categorie = $_GET['categorie'];
-} else {
-    $categorie = '';
-}
+$recherche = $_GET['recherche'] ?? '';
 
-$sql = "SELECT sujet.id_sujet, sujet.titre, sujet.date_sujet, sujet.categorie_sujet, (SELECT COUNT(*) FROM reponse WHERE reponse.ref_sujet = sujet.id_sujet) as nb_reponses FROM sujet INNER JOIN inscrit ON sujet.ref_inscrit = inscrit.id_inscrit WHERE 1=1";
-
+$sql = "SELECT s.id_signalement, s.titre, s.contenu, s.date AS date_signalement,
+               a.nom AS nom_auteur, c.nom AS nom_signale,
+               r.contenu AS reponse_signalee, p.id_post, p.titre AS titre_sujet
+        FROM signalement s
+        INNER JOIN utilisateur a ON s.ref_signalant = a.id_utilisateur
+        INNER JOIN utilisateur c ON s.ref_signale = c.id_utilisateur
+        LEFT JOIN reponse r ON s.ref_reponse = r.id_reponse
+        LEFT JOIN post p ON r.ref_post = p.id_post
+        WHERE 1=1";
 $params = [];
+
 if ($recherche !== '') {
-    $sql .= " AND (sujet.titre LIKE :recherche OR inscrit.pseudo LIKE :recherche)";
-    $params['recherche'] = '%' . $recherche . '%';
+    $sql .= " AND (s.titre LIKE :r1 OR c.nom LIKE :r2)";
+    $params['r1'] = '%' . $recherche . '%';
+    $params['r2'] = '%' . $recherche . '%';
 }
-if ($categorie !== '') {
-    $sql .= " AND sujet.categorie_sujet = :categorie";
-    $params['categorie'] = $categorie;
-}
-$sql .= " ORDER BY sujet.date_sujet DESC";
 
-$req = $connexion->prepare($sql);
+$sql .= " ORDER BY s.date DESC";
+
+$req = $connexionBdd->prepare($sql);
 $req->execute($params);
-$sujets = $req->fetchAll(PDO::FETCH_ASSOC);
-
-// Récupère les catégories distinctes pour le filtre (PDO::FETCH_COLUMN = tableau simple)
-$qCat = $connexion->prepare("SELECT DISTINCT categorie_sujet FROM sujet ORDER BY categorie_sujet");
-$qCat->execute();
-$categories = $qCat->fetchAll(PDO::FETCH_COLUMN);
-
-$daltonisme_session = isset($_SESSION['daltonisme']) ? $_SESSION['daltonisme'] : 'aucun';
-$dyslexie_session = isset($_SESSION['dyslexie']) ? $_SESSION['dyslexie'] : false;
-$palettes = [
-    'aucun' => ['danger' => '#dc3545', 'danger_rgb' => '220,53,69', 'danger_dark' => '#58151c', 'danger_bg_subtle' => '#f8d7da', 'danger_border_subtle' => '#f1aeb5', 'link' => '#0d6efd', 'link_rgb' => '13,110,253', 'tag_bg' => '#dc3545', 'switch_on' => '#dc3545'],
-    'deuteranopie' => ['danger' => '#0055cc', 'danger_rgb' => '0,85,204', 'danger_dark' => '#002a66', 'danger_bg_subtle' => '#cce0ff', 'danger_border_subtle' => '#99c1ff', 'link' => '#e07b00', 'link_rgb' => '224,123,0', 'tag_bg' => '#0055cc', 'switch_on' => '#0055cc'],
-    'tritanopie' => ['danger' => '#cc3300', 'danger_rgb' => '204,51,0', 'danger_dark' => '#661a00', 'danger_bg_subtle' => '#ffe5dd', 'danger_border_subtle' => '#ffbba8', 'link' => '#007a33', 'link_rgb' => '0,122,51', 'tag_bg' => '#cc3300', 'switch_on' => '#cc3300'],
-    'protanopie' => ['danger' => '#6600cc', 'danger_rgb' => '102,0,204', 'danger_dark' => '#330066', 'danger_bg_subtle' => '#ead5ff', 'danger_border_subtle' => '#cc99ff', 'link' => '#007acc', 'link_rgb' => '0,122,204', 'tag_bg' => '#6600cc', 'switch_on' => '#6600cc'],
-];
-$p = isset($palettes[$daltonisme_session]) ? $palettes[$daltonisme_session] : $palettes['aucun'];
-
-
+$signalements = $req->fetchAll(PDO::FETCH_ASSOC);
 ?>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Administration - Signalements</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-4">
+
+    <a href="admin.php" class="btn btn-outline-primary mb-3">&larr; Retour à l'administration</a>
+
+    <?php if (isset($_GET['supprime'])): ?>
+        <div class="alert alert-success">Signalement supprimé.</div>
+    <?php endif; ?>
+
+    <div class="card border-danger shadow-sm">
+        <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+            <h1 class="h5 mb-0">Signalements</h1>
+            <span class="badge bg-light text-danger"><?= count($signalements) ?></span>
+        </div>
+
+        <div class="card-body border-bottom">
+            <form method="get" class="d-flex gap-2">
+                <input type="text" name="recherche" class="form-control" placeholder="Rechercher un titre ou un utilisateur"
+                       value="<?= htmlspecialchars($recherche) ?>">
+                <button type="submit" class="btn btn-danger">Rechercher</button>
+            </form>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Réponse signalée</th>
+                    <th>Utilisateur signalé</th>
+                    <th>Signalé par</th>
+                    <th>Titre</th>
+                    <th>Contenu</th>
+                    <th>Date</th>
+                    <th>Id</th>
+                    <th class="text-end">Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <?php if (empty($signalements)): ?>
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">Aucun signalement</td>
+                    </tr>
+                <?php else: ?>
+                    <?php foreach ($signalements as $s): ?>
+                        <tr>
+                            <td>
+                                <?php if ($s['reponse_signalee'] !== null): ?>
+                                    <?= nl2br(htmlspecialchars($s['reponse_signalee'])) ?>
+                                    <?php if ($s['id_post'] !== null): ?>
+                                        <br><a href="sujet.php?id=<?= (int)$s['id_post'] ?>" class="small">Sujet : <?= htmlspecialchars($s['titre_sujet']) ?></a>
+                                    <?php endif; ?>
+                                <?php else: ?>
+                                    <span class="text-muted">Réponse non disponible</span>
+                                <?php endif; ?>
+                            </td>
+                            <td><span class="badge bg-danger"><?= htmlspecialchars($s['nom_signale']) ?></span></td>
+                            <td><?= htmlspecialchars($s['nom_auteur']) ?></td>
+                            <td class="fw-semibold"><?= htmlspecialchars($s['titre']) ?></td>
+                            <td><?= nl2br(htmlspecialchars($s['contenu'])) ?></td>
+                            <td class="text-muted small"><?= htmlspecialchars($s['date_signalement']) ?></td>
+                            <td><?= (int)$s['id_signalement'] ?></td>
+                            <td class="text-end">
+                                <form method="post" onsubmit="return confirm('Supprimer ce signalement ?')">
+                                    <input type="hidden" name="id_signalement" value="<?= (int)$s['id_signalement'] ?>">
+                                    <button type="submit" name="supprimer" class="btn btn-outline-danger btn-sm">Supprimer</button>
+                                </form>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>
