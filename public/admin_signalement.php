@@ -42,6 +42,14 @@ $req = $connexionBdd->prepare($sql);
 $req->execute($params);
 $signalements = $req->fetchAll(PDO::FETCH_ASSOC);
 
+$personnesSignalement = $connexionBdd->query(
+        "SELECT u.nom, COUNT(*) AS total
+     FROM signalement s
+     INNER JOIN utilisateur u ON s.ref_signale = u.id_utilisateur
+     GROUP BY u.id_utilisateur, u.nom
+     ORDER BY total DESC"
+)->fetchAll(PDO::FETCH_ASSOC);
+
 
 ?>
 <!DOCTYPE html>
@@ -60,6 +68,19 @@ $signalements = $req->fetchAll(PDO::FETCH_ASSOC);
     <?php if (isset($_GET['supprime'])): ?>
         <div class="alert alert-success">Signalement supprimé.</div>
     <?php endif; ?>
+    <div class="card shadow-sm mb-3">
+        <div class="card-header">Signalements par personne</div>
+        <div class="list-group list-group-flush">
+            <?php foreach ($personnesSignalement as $p): ?>
+                <a href="admin_signalement.php?recherche=<?= urlencode($p['nom']) ?>"
+                   class="list-group-item list-group-item-action d-flex justify-content-between">
+                    <?= htmlspecialchars($p['nom']) ?>
+                    <span class="badge bg-danger"><?= (int)$p['total'] ?></span>
+                </a>
+            <?php endforeach; ?>
+            <a href="admin_signalement.php" class="list-group-item list-group-item-action text-primary">Voir tous les signalements</a>
+        </div>
+    </div>
 
     <div class="card border-danger shadow-sm">
         <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">

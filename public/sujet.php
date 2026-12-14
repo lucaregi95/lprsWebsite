@@ -129,8 +129,8 @@ $reponses = $stmt2->fetchAll(PDO::FETCH_ASSOC);
 
                 <div class="collapse mt-3" id="signal<?= $i ?>">
                     <form method="post" class="border border-danger rounded p-3 bg-danger-subtle">
-                        <input type="hidden" name="ref_signale" value="<?= (int)$reponse['ref_utilisateur'] ?>">
-                        <input type="hidden" name="ref_reponse" value="<?= (int)$reponse['id_reponse'] ?>">
+                        <input type="hidden" name="ref_signale" value="<?= $reponse['ref_utilisateur'] ?>">
+                        <input type="hidden" name="ref_reponse" value="<?= $reponse['id_reponse'] ?>">
                         <input type="text" name="titre" class="form-control form-control-sm mb-2" placeholder="Titre" required>
                         <textarea name="contenu" rows="2" class="form-control form-control-sm mb-2" placeholder="Contenu" required></textarea>
                         <button type="submit" class="btn btn-danger btn-sm">Envoyer le signalement</button>
