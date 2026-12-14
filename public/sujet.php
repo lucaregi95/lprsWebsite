@@ -29,18 +29,28 @@ if (isset($_POST['ref_signale'], $_POST['titre'], $_POST['contenu'])) {
         $lien .= "#reponse-" . (int)$_POST['ref_reponse'];
     }
 
-    $query = $connexionBdd->prepare(
-            "INSERT INTO signalement (ref_signalant, ref_signale, titre, contenu, date, lien)
-         VALUES (:ref_signalant, :ref_signale, :titre, :contenu, NOW(), :lien)"
-    );
-    $query->execute([
-            'ref_signalant' => $ref_utilisateur,
-            'ref_signale'   => $_POST['ref_signale'],
-            'titre'         => $_POST['titre'],
-            'contenu'       => $_POST['contenu'],
-            'lien'          => $lien
-    ]);
-    header("Location: sujet.php?id=" . $id_post);
+    // Déjà signalé ?
+    $check = $connexionBdd->prepare("SELECT COUNT(*) FROM signalement WHERE ref_signalant = :u AND lien = :lien");
+    $check->execute(['u' => $ref_utilisateur, 'lien' => $lien]);
+
+    if ($check->fetchColumn() > 0) {
+        $resultat = "deja";
+    } else {
+        $query = $connexionBdd->prepare(
+                "INSERT INTO signalement (ref_signalant, ref_signale, titre, contenu, date, lien)
+             VALUES (:ref_signalant, :ref_signale, :titre, :contenu, NOW(), :lien)"
+        );
+        $query->execute([
+                'ref_signalant' => $ref_utilisateur,
+                'ref_signale'   => $_POST['ref_signale'],
+                'titre'         => $_POST['titre'],
+                'contenu'       => $_POST['contenu'],
+                'lien'          => $lien
+        ]);
+        $resultat = "ok";
+    }
+
+    header("Location: sujet.php?id=" . $id_post . "&signal=" . $resultat);
     exit();
 }
 
@@ -75,6 +85,11 @@ $reponses = $stmt2->fetchAll(PDO::FETCH_ASSOC);
 <div class="container py-4" style="max-width: 800px;">
 
     <a href="forum.php" class="btn btn-outline-primary mb-3">&larr; Retour au forum</a>
+    <?php if (($_GET['signal'] ?? '') === 'ok'): ?>
+        <div class="alert alert-success">Votre signalement a bien été envoyé.</div>
+    <?php elseif (($_GET['signal'] ?? '') === 'deja'): ?>
+        <div class="alert alert-warning">Vous avez déjà signalé ce message.</div>
+    <?php endif; ?>
 
     <!-- Sujet -->
     <div class="card border-primary shadow-sm mb-4">
