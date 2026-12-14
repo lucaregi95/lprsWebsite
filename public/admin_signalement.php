@@ -1,12 +1,11 @@
 <?php
 require_once '../bdd/bdd.php';
+session_start();
 
-
-//if (!isset($_SESSION['nom']) || !isset($_SESSION['prenom'])
-//  || !isset($_SESSION['statut_validation']) || $_SESSION['statut_validation'] !== 'admin') {
-//header("location:connexion.php");
-//  exit();
-//}
+if (!isset($_SESSION['nom']) || !isset($_SESSION['prenom']) || !isset($_SESSION['statut_validation']) || $_SESSION['statut_validation'] !== 'admin') {
+header("location:connexion.php");
+  exit();
+}
 
 $bdd = new Bdd();
 $connexionBdd = $bdd->getConnexionBdd();
@@ -14,7 +13,7 @@ $connexionBdd = $bdd->getConnexionBdd();
 
 if (isset($_POST['supprimer']) && isset($_POST['id_signalement'])) {
     $req = $connexionBdd->prepare("DELETE FROM signalement WHERE id_signalement = :id");
-    $req->execute(['id' => (int)$_POST['id_signalement']]);
+    $req->execute(['id' => $_POST['id_signalement']]);
     header("location:admin_signalements.php?supprime=1");
     exit();
 }

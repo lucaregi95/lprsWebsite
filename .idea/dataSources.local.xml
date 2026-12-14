@@ -5,7 +5,6 @@
       <database-info product="MySQL" version="9.1.0" jdbc-version="4.2" driver-name="Amazon Web Services (AWS) Advanced JDBC Wrapper" driver-version="Amazon Web Services (AWS) Advanced JDBC Wrapper 4.3.0 ( Revision: da6900b4d22e0aaa6615dca5790af39f3a84ab5d )" dbms="MYSQL" exact-version="9.1.0" exact-driver-version="4.3">
         <extra-name-characters>$</extra-name-characters>
         <identifier-quote-string>`</identifier-quote-string>
-        <jdbc-catalog-is-schema>true</jdbc-catalog-is-schema>
       </database-info>
       <case-sensitivity plain-identifiers="lower" quoted-identifiers="lower" />
       <secret-storage>master_key</secret-storage>
