@@ -106,6 +106,7 @@ $categoriesPresentes = array_values(array_unique(array_column($sujets, 'categori
 
         .btn-primary { background:var(--accent); border-color:var(--accent); border-radius:10px; font-weight:600; }
         .btn-primary:hover { background:var(--accent-dark); border-color:var(--accent-dark); }
+        .btn-forum:hover, .btn-forum:hover i { color:#bcd4ff; }
 
         footer { margin-top:3rem; padding:1.5rem 0; background:#fff; border-top:1px solid var(--line); color:var(--muted); font-size:.9rem; }
 
@@ -181,7 +182,7 @@ $categoriesPresentes = array_values(array_unique(array_column($sujets, 'categori
             <i class="bi bi-chat-square-dots"></i>
             <h5 class="fw-bold mt-3">Tu n'as encore publié ni répondu à aucun sujet</h5>
             <p class="text-muted">Pose une question ou partage une idée avec la communauté.</p>
-            <a class="btn btn-primary" href="forum.php"><i class="bi bi-plus-lg"></i> Aller au forum</a>
+            <a class="btn btn-primary btn-forum" href="forum.php"><i class="bi bi-plus-lg btn-mespost"></i> Aller au forum</a>
         </div>
     <?php } else { ?>
 
