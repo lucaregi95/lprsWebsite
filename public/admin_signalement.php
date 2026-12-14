@@ -3,13 +3,12 @@ require_once '../bdd/bdd.php';
 session_start();
 
 if (!isset($_SESSION['nom']) || !isset($_SESSION['prenom']) || !isset($_SESSION['statut_validation']) || $_SESSION['statut_validation'] !== 'admin') {
-header("location:connexion.php");
-  exit();
+    header("location:connexion.php");
+    exit();
 }
 
 $bdd = new Bdd();
 $connexionBdd = $bdd->getConnexionBdd();
-
 
 if (isset($_POST['supprimer']) && isset($_POST['id_signalement'])) {
     $req = $connexionBdd->prepare("DELETE FROM signalement WHERE id_signalement = :id");
@@ -20,12 +19,14 @@ if (isset($_POST['supprimer']) && isset($_POST['id_signalement'])) {
 
 $recherche = $_GET['recherche'] ?? '';
 
-
 $sql = "SELECT s.id_signalement, s.titre, s.contenu, s.date AS date_signalement,
-               a.nom AS nom_auteur, c.nom AS nom_signale , 
+               a.nom AS nom_auteur, c.nom AS nom_signale,
+               r.contenu AS reponse_signalee, p.id_post, p.titre AS titre_sujet
         FROM signalement s
         INNER JOIN utilisateur a ON s.ref_signalant = a.id_utilisateur
         INNER JOIN utilisateur c ON s.ref_signale = c.id_utilisateur
+        LEFT JOIN reponse r ON s.ref_reponse = r.id_reponse
+        LEFT JOIN post p ON r.ref_post = p.id_post
         WHERE 1=1";
 $params = [];
 
@@ -66,7 +67,7 @@ $signalements = $req->fetchAll(PDO::FETCH_ASSOC);
 
         <div class="card-body border-bottom">
             <form method="get" class="d-flex gap-2">
-                <input type="text" name="recherche" class="form-control" placeholder="Rechercher un motif ou un utilisateur"
+                <input type="text" name="recherche" class="form-control" placeholder="Rechercher un titre ou un utilisateur"
                        value="<?= htmlspecialchars($recherche) ?>">
                 <button type="submit" class="btn btn-danger">Rechercher</button>
             </form>
@@ -76,7 +77,7 @@ $signalements = $req->fetchAll(PDO::FETCH_ASSOC);
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                 <tr>
-                    <th>Réponse</th>
+                    <th>Réponse signalée</th>
                     <th>Utilisateur signalé</th>
                     <th>Signalé par</th>
                     <th>Titre</th>
@@ -89,21 +90,30 @@ $signalements = $req->fetchAll(PDO::FETCH_ASSOC);
                 <tbody>
                 <?php if (empty($signalements)): ?>
                     <tr>
-                        <td colspan="7" class="text-center text-muted py-4">Aucun signalement</td>
+                        <td colspan="8" class="text-center text-muted py-4">Aucun signalement</td>
                     </tr>
                 <?php else: ?>
                     <?php foreach ($signalements as $s): ?>
                         <tr>
-                            <td><?= htmlspecialchars($s['reponse']) ?></td>
-                            <td><?= htmlspecialchars($s['nom_auteur']) ?></td>
+                            <td>
+                                <?php if ($s['reponse_signalee'] !== null): ?>
+                                    <?= nl2br(htmlspecialchars($s['reponse_signalee'])) ?>
+                                    <?php if ($s['id_post'] !== null): ?>
+                                        <br><a href="sujet.php?id=<?= (int)$s['id_post'] ?>" class="small">Sujet : <?= htmlspecialchars($s['titre_sujet']) ?></a>
+                                    <?php endif; ?>
+                                <?php else: ?>
+                                    <span class="text-muted">Réponse non disponible</span>
+                                <?php endif; ?>
+                            </td>
                             <td><span class="badge bg-danger"><?= htmlspecialchars($s['nom_signale']) ?></span></td>
+                            <td><?= htmlspecialchars($s['nom_auteur']) ?></td>
                             <td class="fw-semibold"><?= htmlspecialchars($s['titre']) ?></td>
                             <td><?= nl2br(htmlspecialchars($s['contenu'])) ?></td>
                             <td class="text-muted small"><?= htmlspecialchars($s['date_signalement']) ?></td>
-                            <td><?= $s['id_signalement'] ?></td>
+                            <td><?= (int)$s['id_signalement'] ?></td>
                             <td class="text-end">
                                 <form method="post" onsubmit="return confirm('Supprimer ce signalement ?')">
-                                    <input type="hidden" name="id_signalement" value="<?= $s['id_signalement'] ?>">
+                                    <input type="hidden" name="id_signalement" value="<?= (int)$s['id_signalement'] ?>">
                                     <button type="submit" name="supprimer" class="btn btn-outline-danger btn-sm">Supprimer</button>
                                 </form>
                             </td>
