@@ -1,5 +1,6 @@
 <?php
-
+//ini_set('display_errors', 5);
+//error_reporting(E_ALL);
 
 session_start();
 if(!(isset($_SESSION["id_utilisateur"]))){
@@ -8,7 +9,7 @@ if(!(isset($_SESSION["id_utilisateur"]))){
 }else{
 
 require_once "../bdd/bdd.php";
-require_once "../src/model/Offre.php";
+require_once __DIR__ . "/../src/model/Offre.php";
 require_once "../src/repository/OffreRepository.php";
 require_once __DIR__ . "/../src/repository/EntrepriseRepository.php";
 require_once "../src/repository/OffreUtilisateurRepository.php";
@@ -79,7 +80,7 @@ foreach ($offres as $id => $o) {
 }
 
 // ---- Tri et filtres (envoyés en GET par le formulaire de l'aside) ----
-$typesPossibles    = ['Stage', 'Alternance', 'Job étudiant'];
+$typesPossibles    = ['Stage', 'Alternance', 'CDD', 'CDI'];
 $q                 = mb_strtolower(trim((string) ($_GET['q'] ?? '')));
 $tri               = (string) ($_GET['tri'] ?? 'defaut');
 $typesChoisis      = array_values(array_intersect($typesPossibles, (array) ($_GET['types'] ?? [])));
@@ -194,9 +195,11 @@ if (isset($comparateurs[$tri])) {
                 Stages, alternances et jobs étudiants proposés par nos entreprises.
             </p>
         </div>
-        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">
-            + Publier une offre
-        </button>
+        <?php if($vueRole === "partenaire"): ?>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">
+                + Publier une offre
+            </button>
+        <?php endif; ?>
     </div>
 </header>
 
@@ -233,14 +236,15 @@ if (isset($comparateurs[$tri])) {
                         <div class="row g-3 mb-3">
                             <div class="col-sm-6">
                                 <label class="form-label" for="add-salaire">Salaire (€/mois)</label>
-                                <input type="number" class="form-event" id="add-salaire" name="salaire" min="0" required>
+                                <input type="number" class="form-event" id="add-salaire" name="salaire" min="0" placeholder="Facultatif">
                             </div>
                             <div class="col-sm-6">
                                 <label class="form-label" for="add-type">Type d'offre</label>
                                 <select class="form-event" id="add-type" name="type_offre" required>
                                     <option value="Stage">Stage</option>
                                     <option value="Alternance">Alternance</option>
-                                    <option value="Job étudiant">Job étudiant</option>
+                                    <option value="CDD">CDD</option>
+                                    <option value="CDI">CDI</option>
                                 </select>
                             </div>
                         </div>
@@ -251,6 +255,14 @@ if (isset($comparateurs[$tri])) {
                                 <select class="form-event" id="add-etat" name="etat" required>
                                     <option value="1">Ouvert</option>
                                     <option value="2">Fermé</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label" for="add-profil">Ouverte à</label>
+                                <select class="form-event" id="add-profil" name="profil_cible" required>
+                                    <option value="tous">Étudiants et alumni</option>
+                                    <option value="etudiant">Étudiants seulement</option>
+                                    <option value="alumni">Alumni seulement</option>
                                 </select>
                             </div>
                             <div class="col-sm-6">
@@ -312,7 +324,7 @@ if (isset($comparateurs[$tri])) {
                     <select id="f-entreprise" name="entreprise" class="form-select form-select-sm mb-3">
                         <option value="">Toutes</option>
                         <?php foreach ($nomsEntreprises as $idEnt => $nomEnt): ?>
-                            <option value="<?= (int) $idEnt ?>" <?= (string) $idEnt === $entrepriseChoisie ? 'selected' : '' ?>><?= h($nomEnt) ?></option>
+                            <option value="<?=  $idEnt ?>" <?=  $idEnt === $entrepriseChoisie ? 'selected' : '' ?>><?= h($nomEnt) ?></option>
                         <?php endforeach; ?>
                     </select>
                 <?php endif; ?>
@@ -357,12 +369,15 @@ if (isset($comparateurs[$tri])) {
                     $ferme = offreFermee($offre);
                     $refEnt = refEntrepriseOffre($offre);
                     $nomEnt = ($refEnt !== null && isset($nomsEntreprises[$refEnt])) ? $nomsEntreprises[$refEnt] : '';
-                    $salaire = number_format((float) $offre->getSalaire(), 0, ',', ' ');
+                    $salaire = ((float) $offre->getSalaire() > 0) ? number_format($offre->getSalaire(), 0, ',', ' ') . ' €/mois' : 'Non précisé';
 
                     $estGere       = ($Yparticipe == 2);
-                    $peutPostuler  = (!$ferme && !$estGere && $Yparticipe == null && $vueRole === "etudiant");
-                    $aPostule      = (!$ferme && !$estGere && $vueRole === "etudiant" && $Yparticipe == 1);
-                    $peutModifier  = ($estGere || !$ferme);
+                    $estCandidat   = ($vueRole === "etudiant" || $vueRole === "alumni");
+                    $profilOk      = ($offre->getProfilCible() === "tous" || $offre->getProfilCible() === $vueRole);
+                    $peutPostuler  = (!$ferme && !$estGere && $Yparticipe == null && $estCandidat && $profilOk);
+                    $aPostule      = (!$ferme && !$estGere && $estCandidat && $Yparticipe == 1);
+                    $peutModifier  = $estGere;
+                    $candidats     = $estGere ? $offreUtilisateurRepository->getCandidatsOffre($offre->getIdOffre()) : [];
                     ?>
 
                     <!-- Card offre -->
@@ -389,7 +404,7 @@ if (isset($comparateurs[$tri])) {
                                     <?php if ($nomEnt !== ''): ?>
                                         <span><i class="bi bi-building"></i> <?= h($nomEnt) ?></span>
                                     <?php endif; ?>
-                                    <span><i class="bi bi-cash-coin"></i> <?= $salaire ?> €/mois</span>
+                                    <span><i class="bi bi-cash-coin"></i> <?= $salaire ?></span>
                                 </div>
                                 <p class="event-desc mt-2 mb-0"><?= h($offre->getMission()) ?></p>
                             </div>
@@ -401,17 +416,22 @@ if (isset($comparateurs[$tri])) {
                                 </button>
 
                                 <?php if ($peutPostuler): ?>
-                                    <form method="POST" action="../src/traitement/newOffreUtilisateur.php">
-                                        <input type="hidden" name="ref_utilisateur" value="<?= (int) $idUser ?>">
-                                        <input type="hidden" name="ref_offre" value="<?= (int) $offre->getIdOffre() ?>">
-                                        <button class="btn btn-primary btn-sm w-100">Postuler</button>
-                                    </form>
+                                    <button type="button" class="btn btn-primary btn-sm w-100"
+                                            data-bs-toggle="modal" data-bs-target="#postuler<?= $id ?>">
+                                        Postuler
+                                    </button>
                                 <?php elseif ($aPostule): ?>
-                                    <form method="POST" action="../src/traitement/suppParticipe.php">
+                                    <form method="POST" action="../src/traitement/suppOffreUtilisateur.php">
                                         <input type="hidden" name="ref_offre" value="<?= (int) $offre->getIdOffre() ?>">
-                                        <input type="hidden" name="ref_utilisateur" value="<?= (int) $idUser ?>">
                                         <button class="btn btn-outline-danger btn-sm w-100">Retirer</button>
                                     </form>
+                                <?php endif; ?>
+
+                                <?php if ($estGere): ?>
+                                    <button type="button" class="btn btn-outline-primary btn-sm"
+                                            data-bs-toggle="modal" data-bs-target="#candidats<?= $id ?>">
+                                        Candidats (<?= count($candidats) ?>)
+                                    </button>
                                 <?php endif; ?>
 
                                 <?php if ($peutModifier): ?>
@@ -451,7 +471,7 @@ if (isset($comparateurs[$tri])) {
                                             <i class="bi bi-cash-coin"></i>
                                             <div>
                                                 <span class="info-label">Salaire</span>
-                                                <?= $salaire ?> €/mois
+                                                <?= $salaire ?>
                                             </div>
                                         </div>
                                         <div class="info-item">
@@ -495,16 +515,87 @@ if (isset($comparateurs[$tri])) {
                                     <?php endif; ?>
 
                                     <?php if ($peutPostuler): ?>
-                                        <form method="POST" action="../src/traitement/newOffreUtilisateur.php">
-                                            <input type="hidden" name="ref_utilisateur" value="<?= (int) $idUser ?>">
-                                            <input type="hidden" name="ref_offre" value="<?= (int) $offre->getIdOffre() ?>">
-                                            <button class="btn btn-primary">Postuler</button>
-                                        </form>
+                                        <button type="button" class="btn btn-primary"
+                                                data-bs-toggle="modal" data-bs-target="#postuler<?= $id ?>">
+                                            Postuler
+                                        </button>
                                     <?php endif; ?>
                                 </div>
                             </div>
                         </div>
                     </div>
+
+                    <?php if ($estGere): ?>
+                    <!-- Modal : candidats (visible par l'auteur de l'offre) -->
+                    <div class="modal fade" id="candidats<?= $id ?>" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered modal-lg">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <div class="min-w-0">
+                                        <div class="eyebrow">Candidats</div>
+                                        <h5 class="modal-title"><?= h($offre->getTitre()) ?></h5>
+                                    </div>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <?php if (empty($candidats)): ?>
+                                        <p class="muted mb-0">Personne n'a encore postulé à cette offre.</p>
+                                    <?php endif; ?>
+
+                                    <?php foreach ($candidats as $c): ?>
+                                        <div class="border rounded p-3 mb-3">
+                                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                                <div>
+                                                    <strong><?= h($c['prenom'] . ' ' . $c['nom']) ?></strong><br>
+                                                    <a href="mailto:<?= h($c['email']) ?>" class="small-t"><?= h($c['email']) ?></a>
+                                                </div>
+                                                <form method="POST" action="../src/traitement/suppOffreUtilisateur.php"
+                                                      onsubmit="return confirm('Refuser cette candidature ? Un mail sera envoyé au candidat.');">
+                                                    <input type="hidden" name="ref_offre" value="<?= (int) $offre->getIdOffre() ?>">
+                                                    <input type="hidden" name="ref_utilisateur" value="<?= (int) $c['ref_utilisateur'] ?>">
+                                                    <button class="btn btn-outline-danger btn-sm">Refuser</button>
+                                                </form>
+                                            </div>
+                                            <p class="mt-2 mb-0"><?= nl2br(h($c['motivation'])) ?></p>
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Fermer</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <?php endif; ?>
+
+                    <?php if ($peutPostuler): ?>
+                    <!-- Modal : postuler (motivation) -->
+                    <div class="modal fade" id="postuler<?= $id ?>" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <div class="min-w-0">
+                                        <div class="eyebrow">Postuler</div>
+                                        <h5 class="modal-title"><?= h($offre->getTitre()) ?></h5>
+                                    </div>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                                </div>
+                                <form method="POST" action="../src/traitement/newOffreUtilisateur.php">
+                                    <input type="hidden" name="ref_offre" value="<?= (int) $offre->getIdOffre() ?>">
+                                    <div class="modal-body">
+                                        <label class="form-label">Votre motivation</label>
+                                        <textarea class="form-event" name="motivation" rows="6" required
+                                                  placeholder="Expliquez pourquoi cette offre vous intéresse"></textarea>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                                        <button class="btn btn-primary">Envoyer ma candidature</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <?php endif; ?>
 
                     <!-- Modal : modification -->
                     <div class="modal fade edit-modal" id="edit<?= $id ?>" tabindex="-1" aria-hidden="true">
@@ -543,12 +634,12 @@ if (isset($comparateurs[$tri])) {
                                             <div class="col-sm-6">
                                                 <label class="form-label">Salaire (€/mois)</label>
                                                 <input type="number" class="form-event" name="salaire" min="0"
-                                                       value="<?= h($offre->getSalaire()) ?>" required>
+                                                       value="<?= h($offre->getSalaire()) ?>" placeholder="Facultatif">
                                             </div>
                                             <div class="col-sm-6">
                                                 <label class="form-label">Type d'offre</label>
                                                 <select class="form-event" name="type_offre" required>
-                                                    <?php foreach (['Stage', 'Alternance', 'Job étudiant'] as $type): ?>
+                                                    <?php foreach (['Stage', 'Alternance', 'CDD', 'CDI'] as $type): ?>
                                                         <option value="<?= h($type) ?>" <?= $offre->getTypeOffre() === $type ? 'selected' : '' ?>>
                                                             <?= h($type) ?>
                                                         </option>
@@ -563,6 +654,14 @@ if (isset($comparateurs[$tri])) {
                                                 <select class="form-event" name="etat" required>
                                                     <option value="1" <?= !$ferme ? 'selected' : '' ?>>Ouvert</option>
                                                     <option value="2" <?= $ferme ? 'selected' : '' ?>>Fermé</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <label class="form-label">Ouverte à</label>
+                                                <select class="form-event" name="profil_cible" required>
+                                                    <option value="tous" <?= $offre->getProfilCible() === 'tous' ? 'selected' : '' ?>>Étudiants et alumni</option>
+                                                    <option value="etudiant" <?= $offre->getProfilCible() === 'etudiant' ? 'selected' : '' ?>>Étudiants seulement</option>
+                                                    <option value="alumni" <?= $offre->getProfilCible() === 'alumni' ? 'selected' : '' ?>>Alumni seulement</option>
                                                 </select>
                                             </div>
                                             <div class="col-sm-6">

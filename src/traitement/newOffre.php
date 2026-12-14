@@ -17,8 +17,12 @@ if (isset($_POST['titre'], $_POST['description'], $_POST['mission'], $_POST['sal
     $_POST['type_offre'], $_POST['etat'], $_POST['ref_entreprise'])) {
 
     $repo  = new OffreRepository();
+    // Le salaire n'est pas obligatoire : 0 = non précisé
+    $salaire = ($_POST['salaire'] === '') ? 0 : $_POST['salaire'];
+    $profil  = isset($_POST['profil_cible']) ? $_POST['profil_cible'] : 'tous';
+
     $offre = new Offre(null, $_POST['titre'], $_POST['description'], $_POST['mission'],
-        $_POST['salaire'], $_POST['type_offre'], $_POST['etat'], $_POST['ref_entreprise']);
+        $salaire, $_POST['type_offre'], $_POST['etat'], $_POST['ref_entreprise'], $profil);
     $idOffre = $repo->ajouterOffre($offre);
 
     // Lien utilisateur <-> offre : 2 = celui qui gère l'offre (cf. offre.php)

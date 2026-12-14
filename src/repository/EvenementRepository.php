@@ -15,7 +15,7 @@ class EvenementRepository{
         $req->bindValue(':id_evenement', $id_evenement);
         $req->execute();
         $result = $req->fetch();
-        $evenement = new Evenement($result['id_evenement'],$result['titre'],$result['description'],$result['lieu'],$result['nbr_places'],$result['date_evenement'], $result['lat'],$result['lng']);
+        $evenement = new Evenement($result['id_evenement'],$result['titre'],$result['description'],$result['lieu'],$result['nbr_places'],$result['date_evenement'], $result['lat'],$result['lng'], $result['type_evenement'], $result['elements_requis']);
         return $evenement;
 
     }
@@ -27,7 +27,7 @@ class EvenementRepository{
         $result = $req->fetchAll();
         $tabEvenement = array();
         foreach($result as $results){
-            $evenement = new Evenement($results['id_evenement'],$results['titre'],$results['description'],$results['lieu'],$results['nbr_places'], $results['date_evenement'], $results['lat'],$results['lng']);
+            $evenement = new Evenement($results['id_evenement'],$results['titre'],$results['description'],$results['lieu'],$results['nbr_places'], $results['date_evenement'], $results['lat'],$results['lng'], $results['type_evenement'], $results['elements_requis']);
         $tabEvenement[] = $evenement;
         }
         return $tabEvenement;
@@ -41,7 +41,7 @@ class EvenementRepository{
         $result = $req->fetchAll();
         $tabEvenement = array();
         foreach($result as $results){
-            $tabEvenement[] = new Evenement($results['id_evenement'],$results['titre'],$results['description'],$results['lieu'],$results['nbr_places'], $results['date_evenement'], $results['lat'],$results['lng']);
+            $tabEvenement[] = new Evenement($results['id_evenement'],$results['titre'],$results['description'],$results['lieu'],$results['nbr_places'], $results['date_evenement'], $results['lat'],$results['lng'], $results['type_evenement'], $results['elements_requis']);
         }
         return $tabEvenement;
     }
@@ -63,11 +63,11 @@ class EvenementRepository{
             return null; // l'utilisateur n'est pas organisateur de cet événement
         }
 
-        return new Evenement($row['id_evenement'], $row['titre'], $row['description'], $row['lieu'], $row['nbr_places'], $row['lat'], $row['lng'], $row['date_evenement']);
+        return new Evenement($row['id_evenement'], $row['titre'], $row['description'], $row['lieu'], $row['nbr_places'], $row['date_evenement'], $row['lat'], $row['lng'], $row['type_evenement'], $row['elements_requis']);
     }
 
     public function ajouterEvenement(Evenement $evenement){
-        $sql = "INSERT INTO evenement (titre,description,lieu,nbr_places,lat,lng, date_evenement) VALUES (:titre,:description,:lieu,:nbr_places,:lat,:lng, :date_evenement)";
+        $sql = "INSERT INTO evenement (type_evenement,titre,description,lieu,nbr_places,elements_requis,lat,lng, date_evenement) VALUES (:type_evenement,:titre,:description,:lieu,:nbr_places,:elements_requis,:lat,:lng, :date_evenement)";
         $req = $this->connexionBdd->prepare($sql);
         $req->bindValue(':titre', $evenement->getTitre());
         $req->bindValue(':description', $evenement->getDescription());
@@ -75,6 +75,8 @@ class EvenementRepository{
         $req->bindValue(':nbr_places', $evenement->getNbrPlaces());
         $req->bindValue(':lat', $evenement->getLat());
         $req->bindValue(':lng', $evenement->getLng());
+        $req->bindValue(':type_evenement', $evenement->getTypeEvenement());
+        $req->bindValue(':elements_requis', $evenement->getElementsRequis());
         $req->bindValue(':date_evenement', $evenement->getDateEvenement());
         $req -> execute();
 
@@ -90,7 +92,7 @@ class EvenementRepository{
     }
 
     public function modifierEvenement(Evenement $evenement){
-        $sql = "UPDATE evenement SET titre=:titre,description=:description,lieu=:lieu,nbr_places=:nbr_places,date_evenement=:date_evenement, lat=:lat,lng=:lng WHERE id_evenement=:id_evenement";
+        $sql = "UPDATE evenement SET titre=:titre,description=:description,lieu=:lieu,nbr_places=:nbr_places,date_evenement=:date_evenement, lat=:lat,lng=:lng, type_evenement=:type_evenement, elements_requis=:elements_requis WHERE id_evenement=:id_evenement";
         $req = $this->connexionBdd->prepare($sql);
         $req->bindValue(':id_evenement', $evenement->getIdEvenement());
         $req->bindValue(':titre', $evenement->getTitre());
@@ -100,6 +102,8 @@ class EvenementRepository{
         $req->bindValue(':date_evenement', $evenement->getDateEvenement());
         $req->bindValue(':lat', $evenement->getLat());
         $req->bindValue(':lng', $evenement->getLng());
+        $req->bindValue(':type_evenement', $evenement->getTypeEvenement());
+        $req->bindValue(':elements_requis', $evenement->getElementsRequis());
 
         $req -> execute();
     }

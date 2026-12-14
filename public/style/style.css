@@ -70,16 +70,56 @@ body{
     font-weight:600;
 }
 
-.btn-primary{
-    background:var(--b);
-    border-color:var(--b);
-    font-size:.85rem;
-}
 .btn-primary:hover{
-    background:var(--b2);
-    border-color:var(--b2);
+    background: #fff;
+    border-color: var(--b2);
+    /*border-radius: 150px;*/
+    color: #fff;
+}
+.btn-primary {
+    background: var(--b2);
+    border-color: var(--b2);
+    border-radius: 150px;
+    color: #fff;
 }
 
+.btn-outline-danger:hover{
+    background: #fff;
+    border-color:#e04e5c ;
+    border-radius: 150px;
+    color: #e04e5c;
+}
+.btn-outline-danger {
+    background:#e04e5c ;
+    border-color: #e04e5c;
+    border-radius: 150px;
+    color: #fff;
+}
+
+.btn-outline-secondary:hover{
+    background: #fff;
+    border-color: #cdccca;
+    border-radius: 150px;
+    color: #cdccca;
+}
+.btn-outline-secondary {
+    background:#cdccca ;
+    border-color: #cdccca;
+    border-radius: 150px;
+    color: #fff;
+}
+.btn-success{
+    background:#168e3f ;
+    border-color: #168e3f;
+    border-radius: 150px;
+    color: #fff;
+}
+.btn-success:hover{
+    background: #feffff;
+    border-color: #168e3f;
+    border-radius: 150px;
+    color: #168e3f;
+}
 .btn-outline-primary{
     color:var(--b);
     border-color:var(--b);
@@ -887,3 +927,129 @@ textarea.form-event {
         width: 100%;
     }
 }
+<<<<<<< HEAD
+
+.EventTab-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 12px;
+}
+
+
+.EventTab {
+    background: rgba(111, 107, 255, 0.32);
+    padding: 16px 18px;
+    vertical-align: middle;
+    border-top: 1px solid #dadada;
+    border-bottom: 1px solid #dddddd;
+    box-shadow: 0 8px 14px -10px rgba(79, 140, 255, 0.45);
+    transition: background 0.2s;
+}
+
+
+.EventTab:first-child {
+    border-left: 1px solid #ededed;
+    border-radius: 45px 0 0 45px;
+    padding-left: 28px;
+}
+
+
+.EventTab:last-child {
+    border-right: 1px solid rgba(0, 0, 0, 0.09);
+    border-radius: 0 45px 45px 0;
+    padding-right: 28px;
+}
+
+.EventTab-row .EventTab {
+    background: #ffffff;
+}
+.EventTab-row:hover .EventTab {
+    background: #dbeafe;
+}
+
+
+.EventTab-head th {
+    background: #6f6bff;
+    color: #fff;
+    font-weight: 600;
+    padding: 14px 18px;
+    text-align: left;
+}
+.EventTab-head th:first-child { border-radius: 50px 0 0 50px; padding-left: 28px; }
+.EventTab-head th:last-child  { border-radius: 0 50px 50px 0; }
+
+=======
+/* Conteneur général : centre la boîte du profil */
+.profil-main {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 20px;
+    min-height: 60vh;
+}
+
+/* Boîte contenant le formulaire */
+.profil-box {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+/* Le col-lg-9 de Bootstrap limite la largeur : on le neutralise ici */
+.profil-box .col-lg-9 {
+    width: 100%;
+    max-width: 100%;
+    flex: 0 0 100%;
+}
+
+/* Carte du profil */
+.box_profil {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 28px 32px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+/* Titres de section */
+.box_profil h6 {
+    font-weight: 600;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+/* Libellés des champs */
+.small-t {
+    font-size: 0.85rem;
+    color: #6b7280;
+    margin-bottom: 4px;
+}
+
+/* Champs en lecture seule */
+.box_profil .form-control[readonly] {
+    background-color: #f3f4f6;
+    cursor: default;
+}
+
+/* Espacement entre plusieurs champs "Formation(s)" */
+.box_profil input[readonly] + input[readonly] {
+    margin-top: 8px;
+}
+
+/* Bouton centré */
+.box_profil .text-end {
+    text-align: center !important;
+    margin-top: 24px;
+}
+
+/* Petits écrans : moins de marges */
+@media (max-width: 576px) {
+    .profil-main {
+        padding: 20px 10px;
+    }
+    .box_profil {
+        padding: 20px 16px;
+    }
+}
+>>>>>>> f0150d49b5eb266bcbd2703cf97c0df2e0736697
