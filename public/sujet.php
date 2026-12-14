@@ -22,18 +22,18 @@ if (!$sujet) {
     exit();
 }
 
-// Signalement
+
 if (isset($_POST['ref_signale'], $_POST['titre'], $_POST['contenu'])) {
     $lien = "sujet.php?id=" . $id_post;
     if (isset($_POST['ref_reponse'])) {
-        $lien .= "#reponse-" . (int)$_POST['ref_reponse'];
+        $lien .= "#reponse-" . $_POST['ref_reponse'];
     }
 
-    // Déjà signalé ?
-    $check = $connexionBdd->prepare("SELECT COUNT(*) FROM signalement WHERE ref_signalant = :u AND lien = :lien");
-    $check->execute(['u' => $ref_utilisateur, 'lien' => $lien]);
 
-    if ($check->fetchColumn() > 0) {
+    $dejaSignale = $connexionBdd->prepare("SELECT COUNT(*) FROM signalement WHERE ref_signalant = :u AND lien = :lien");
+    $dejaSignale->execute(['u' => $ref_utilisateur, 'lien' => $lien]);
+
+    if ($dejaSignale->fetchColumn() > 0) {
         $resultat = "deja";
     } else {
         $query = $connexionBdd->prepare(
@@ -54,14 +54,14 @@ if (isset($_POST['ref_signale'], $_POST['titre'], $_POST['contenu'])) {
     exit();
 }
 
-// Nouvelle réponse
+
 if (isset($_POST['submit_btn']) && !empty(trim($_POST['contenu'] ?? ''))) {
     $query = $connexionBdd->prepare(
             "INSERT INTO reponse (contenu, datetime_reponse, ref_utilisateur, ref_post)
          VALUES (:contenu, NOW(), :ref_utilisateur, :ref_post)"
     );
     $query->execute([
-            'contenu'         => trim($_POST['contenu']),
+            'contenu'         => $_POST['contenu'],
             'ref_utilisateur' => $ref_utilisateur,
             'ref_post'        => $id_post
     ]);
@@ -108,11 +108,11 @@ $reponses = $stmt2->fetchAll(PDO::FETCH_ASSOC);
                 </button>
             </div>
 
-            <p class="mb-0"><?= nl2br(htmlspecialchars($sujet['contenu'])) ?></p>
+            <p class="mb-0"><?= (htmlspecialchars($sujet['contenu'])) ?></p>
 
             <div class="collapse mt-3" id="signalSujet">
                 <form method="post" class="border border-danger rounded p-3 bg-danger-subtle">
-                    <input type="hidden" name="ref_signale" value="<?= (int)$sujet['ref_utilisateur'] ?>">
+                    <input type="hidden" name="ref_signale" value="<?= $sujet['ref_utilisateur'] ?>">
                     <input type="text" name="titre" class="form-control form-control-sm mb-2" placeholder="Titre" required>
                     <textarea name="contenu" rows="2" class="form-control form-control-sm mb-2" placeholder="Contenu" required></textarea>
                     <button type="submit" class="btn btn-danger btn-sm">Envoyer le signalement</button>
@@ -121,14 +121,13 @@ $reponses = $stmt2->fetchAll(PDO::FETCH_ASSOC);
         </div>
     </div>
 
-    <!-- Réponses -->
     <h2 class="h5 mb-3">Réponses <span class="badge bg-secondary"><?= count($reponses) ?></span></h2>
     <?php if (empty($reponses)): ?>
         <div class="alert alert-info">Aucune réponse pour le moment.</div>
     <?php endif; ?>
 
     <?php foreach ($reponses as $i => $reponse): ?>
-        <div class="card shadow-sm mb-3" id="reponse-<?= (int)$reponse['id_reponse'] ?>">
+        <div class="card shadow-sm mb-3" id="reponse-<?= $reponse['id_reponse'] ?>">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-start mb-2">
                     <div class="text-muted small">
@@ -140,7 +139,7 @@ $reponses = $stmt2->fetchAll(PDO::FETCH_ASSOC);
                         Signaler
                     </button>
                 </div>
-                <p class="mb-0"><?= nl2br(htmlspecialchars($reponse['contenu'])) ?></p>
+                <p class="mb-0"><?= (htmlspecialchars($reponse['contenu'])) ?></p>
 
                 <div class="collapse mt-3" id="signal<?= $i ?>">
                     <form method="post" class="border border-danger rounded p-3 bg-danger-subtle">
@@ -155,7 +154,7 @@ $reponses = $stmt2->fetchAll(PDO::FETCH_ASSOC);
         </div>
     <?php endforeach; ?>
 
-    <!-- Formulaire de réponse -->
+
     <div class="card border-success shadow-sm">
         <div class="card-header bg-success text-white">Répondre</div>
         <div class="card-body">

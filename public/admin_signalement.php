@@ -50,6 +50,14 @@ $personnesSignalement = $connexionBdd->query(
      ORDER BY total DESC"
 )->fetchAll(PDO::FETCH_ASSOC);
 
+$personnesSignalement = $connexionBdd->query(
+        "SELECT u.nom, COUNT(*) AS total, MAX(s.date) AS dernier
+     FROM signalement s
+     INNER JOIN utilisateur u ON s.ref_signale = u.id_utilisateur
+     GROUP BY u.id_utilisateur, u.nom
+     ORDER BY total DESC"
+)->fetchAll(PDO::FETCH_ASSOC);
+
 
 ?>
 <!DOCTYPE html>
@@ -69,16 +77,40 @@ $personnesSignalement = $connexionBdd->query(
         <div class="alert alert-success">Signalement supprimé.</div>
     <?php endif; ?>
     <div class="card shadow-sm mb-3">
-        <div class="card-header">Signalements par personne</div>
-        <div class="list-group list-group-flush">
-            <?php foreach ($personnesSignalement as $p): ?>
-                <a href="admin_signalement.php?recherche=<?= urlencode($p['nom']) ?>"
-                   class="list-group-item list-group-item-action d-flex justify-content-between">
-                    <?= htmlspecialchars($p['nom']) ?>
-                    <span class="badge bg-danger"><?= (int)$p['total'] ?></span>
-                </a>
-            <?php endforeach; ?>
-            <a href="admin_signalement.php" class="list-group-item list-group-item-action text-primary">Voir tous les signalements</a>
+        <div class="card-header">Utilisateurs signalés</div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Utilisateur</th>
+                    <th>Nb de signalements</th>
+                    <th>Dernier signalement</th>
+                    <th class="text-end">Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <?php if (empty($personnesSignalement)): ?>
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-3">Aucun utilisateur signalé</td>
+                    </tr>
+                <?php else: ?>
+                    <?php foreach ($personnesSignalement as $p): ?>
+                        <tr>
+                            <td><?= htmlspecialchars($p['nom']) ?></td>
+                            <td><span class="badge bg-danger"><?= $p['total'] ?></span></td>
+                            <td class="text-muted small"><?= htmlspecialchars($p['dernier']) ?></td>
+                            <td class="text-end">
+                                <a href="admin_signalement.php?recherche=<?= ($p['nom']) ?>"
+                                   class="btn btn-outline-primary btn-sm">Voir les signalements</a>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer">
+            <a href="admin_signalement.php">Voir tous les signalements</a>
         </div>
     </div>
 
@@ -116,25 +148,25 @@ $personnesSignalement = $connexionBdd->query(
                         <td colspan="8" class="text-center text-muted py-4">Aucun signalement</td>
                     </tr>
                 <?php else: ?>
-                    <?php foreach ($signalements as $s): ?>
+                    <?php foreach ($signalements as $signalement): ?>
                         <tr>
                             <td>
-                                <?php if ($s['message_signale'] !== null): ?>
-                                    <?= nl2br(htmlspecialchars($s['message_signale'])) ?>
-                                    <br><a href="<?= htmlspecialchars($s['lien']) ?>" class="btn btn-outline-primary btn-sm mt-1">Voir le message</a>
+                                <?php if ($signalement['message_signale'] !== null): ?>
+                                    <?= (htmlspecialchars($signalement['message_signale'])) ?>
+                                    <br><a href="<?= htmlspecialchars($signalement['lien']) ?>" class="btn btn-outline-primary btn-sm mt-1">Voir le message</a>
                                 <?php else: ?>
                                     <span class="text-muted">Message non disponible</span>
                                 <?php endif; ?>
                             </td>
-                            <td><span class="badge bg-danger"><?= htmlspecialchars($s['nom_signale']) ?></span></td>
-                            <td><?= htmlspecialchars($s['nom_auteur']) ?></td>
-                            <td class="fw-semibold"><?= htmlspecialchars($s['titre']) ?></td>
-                            <td><?= (htmlspecialchars($s['contenu'])) ?></td>
-                            <td class="text-muted small"><?= htmlspecialchars($s['date_signalement']) ?></td>
-                            <td><?= (int)$s['id_signalement'] ?></td>
+                            <td><span class="badge bg-danger"><?= htmlspecialchars($signalement['nom_signale']) ?></span></td>
+                            <td><?= htmlspecialchars($signalement['nom_auteur']) ?></td>
+                            <td class="fw-semibold"><?= htmlspecialchars($signalement['titre']) ?></td>
+                            <td><?= (htmlspecialchars($signalement['contenu'])) ?></td>
+                            <td class="text-muted small"><?= htmlspecialchars($signalement['date_signalement']) ?></td>
+                            <td><?= $signalement['id_signalement'] ?></td>
                             <td class="text-end">
                                 <form method="post" onsubmit="return confirm('Supprimer ce signalement ?')">
-                                    <input type="hidden" name="id_signalement" value="<?= (int)$s['id_signalement'] ?>">
+                                    <input type="hidden" name="id_signalement" value="<?= $signalement['id_signalement'] ?>">
                                     <button type="submit" name="supprimer" class="btn btn-outline-danger btn-sm">Supprimer</button>
                                 </form>
                             </td>
