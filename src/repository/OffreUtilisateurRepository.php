@@ -55,15 +55,12 @@ Class OffreUtilisateurRepository{
         $req->execute();
     }
 
-    /**
-     * Renvoie l'id de l'utilisateur qui a créé l'offre (est_orga = 2), ou null.
-     */
     public function getAuteurOffre($ref_offre){
         $sql = "SELECT ref_utilisateur FROM offreutilisateur WHERE ref_offre = :ref_offre AND est_orga = 2";
         $req = $this->connexionBdd->prepare($sql);
         $req->bindValue(':ref_offre', $ref_offre);
         $req->execute();
-        $result = $req->fetch(PDO::FETCH_ASSOC);
+        $result = $req->fetch();
 
         if ($result === false) {
             return null;
@@ -71,10 +68,6 @@ Class OffreUtilisateurRepository{
         return $result['ref_utilisateur'];
     }
 
-    /**
-     * Renvoie les candidats d'une offre (est_orga = 1) avec leurs infos.
-     * Chaque ligne : ref_utilisateur, nom, prenom, email, motivation
-     */
     public function getCandidatsOffre($ref_offre){
         $sql = "SELECT ou.ref_utilisateur, u.nom, u.prenom, u.email, ou.motivation
                 FROM offreutilisateur ou
@@ -83,6 +76,6 @@ Class OffreUtilisateurRepository{
         $req = $this->connexionBdd->prepare($sql);
         $req->bindValue(':ref_offre', $ref_offre);
         $req->execute();
-        return $req->fetchAll(PDO::FETCH_ASSOC);
+        return $req->fetchAll();
     }
 }
