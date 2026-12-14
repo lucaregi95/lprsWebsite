@@ -1245,3 +1245,61 @@ a.cal-nav:hover {
     background: var(--soft);
     cursor: not-allowed;
 }
+
+/* ===== Bouton "Voir inscrit" : bleu de la direction artistique ===== */
+.btn-inscrits {
+    background: var(--b);
+    border: 1px solid var(--b);
+    border-radius: 150px;
+    color: #fff;
+}
+.btn-inscrits:hover,
+.btn-inscrits:focus {
+    background: #fff;
+    border-color: var(--b);
+    color: var(--b);
+}
+
+/* ===== Tableau des organisateurs et inscrits ===== */
+.table-wrap {
+    border: 1px solid var(--l);
+    border-radius: 12px;
+    overflow-x: auto;
+}
+.table-inscrits {
+    width: 100%;
+    min-width: 620px;
+    table-layout: fixed;          /* colonnes de largeur fixe (voir <colgroup>) */
+    border-collapse: collapse;
+    font-size: .85rem;
+}
+.table-inscrits th {
+    padding: .75rem 1rem;
+    background: var(--c);
+    border-bottom: 1px solid var(--l);
+    font-size: .75rem;
+    font-weight: 600;
+    text-align: left;
+    color: var(--b);
+}
+.table-inscrits td {
+    padding: .7rem 1rem;
+    border-bottom: 1px solid var(--l);
+    vertical-align: middle;
+    color: var(--t);
+    overflow-wrap: anywhere;      /* un long nom ou email passe à la ligne au lieu d'élargir la colonne */
+}
+.table-inscrits tbody tr:last-child td {
+    border-bottom: 0;
+}
+.table-inscrits tbody tr:hover td {
+    background: var(--soft);
+}
+.table-inscrits form {
+    margin: 0;
+}
+.non-supprimable {
+    font-size: .75rem;
+    color: var(--m);
+    white-space: nowrap;
+}
