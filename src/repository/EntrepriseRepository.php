@@ -41,6 +41,32 @@ class EntrepriseRepository{
         $req->bindValue(":nom_entreprise",$entreprise-> getNomEntreprise());
         $req->bindValue(":site_web",$entreprise-> getSiteWeb());
         $req->execute();
+        return (int) $this->connexionBdd->lastInsertId();
+    }
+
+    /**
+     * Met une adresse web sous une forme comparable :
+     * "https://www.Exemple.com/" et "exemple.com" donnent tous les deux "exemple.com"
+     */
+    public static function normaliserSiteWeb($site){
+        $site = strtolower(trim($site));
+        $site = preg_replace('#^https?://#', '', $site);
+        $site = preg_replace('#^www\.#', '', $site);
+        return rtrim($site, '/');
+    }
+
+    /**
+     * Cherche une entreprise par son site web (sert de contrôle anti-doublon).
+     * Retourne l'Entreprise trouvée ou null.
+     */
+    public function getEntrepriseParSiteWeb($site_web){
+        $cherche = self::normaliserSiteWeb($site_web);
+        foreach ($this->getAllEntreprises() as $entreprise) {
+            if (self::normaliserSiteWeb($entreprise->getSiteWeb()) === $cherche) {
+                return $entreprise;
+            }
+        }
+        return null;
     }
 
     public function modifierEntreprise(Entreprise $entreprise){
