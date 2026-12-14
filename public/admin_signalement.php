@@ -13,20 +13,20 @@ $connexionBdd = $bdd->getConnexionBdd();
 if (isset($_POST['supprimer']) && isset($_POST['id_signalement'])) {
     $req = $connexionBdd->prepare("DELETE FROM signalement WHERE id_signalement = :id");
     $req->execute(['id' => $_POST['id_signalement']]);
-    header("location:admin_signalements.php?supprime=1");
+    header("location:admin_signalement.php?supprime=1");
     exit();
 }
 
 $recherche = $_GET['recherche'] ?? '';
 
 $sql = "SELECT s.id_signalement, s.titre, s.contenu, s.date AS date_signalement,
-               a.nom AS nom_auteur, c.nom AS nom_signale,
-               r.contenu AS reponse_signalee, p.id_post, p.titre AS titre_sujet
+               a.nom AS nom_auteur, c.nom AS nom_signale, s.lien,
+               COALESCE(r.contenu, p.contenu) AS message_signale
         FROM signalement s
         INNER JOIN utilisateur a ON s.ref_signalant = a.id_utilisateur
         INNER JOIN utilisateur c ON s.ref_signale = c.id_utilisateur
-        LEFT JOIN reponse r ON s.ref_reponse = r.id_reponse
-        LEFT JOIN post p ON r.ref_post = p.id_post
+        LEFT JOIN post p ON s.lien = CONCAT('sujet.php?id=', p.id_post)
+        LEFT JOIN reponse r ON s.lien = CONCAT('sujet.php?id=', r.ref_post, '#reponse-', r.id_reponse)
         WHERE 1=1";
 $params = [];
 
@@ -41,6 +41,8 @@ $sql .= " ORDER BY s.date DESC";
 $req = $connexionBdd->prepare($sql);
 $req->execute($params);
 $signalements = $req->fetchAll(PDO::FETCH_ASSOC);
+
+
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -77,11 +79,11 @@ $signalements = $req->fetchAll(PDO::FETCH_ASSOC);
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                 <tr>
-                    <th>Réponse signalée</th>
+                    <th>Message signalé</th>
                     <th>Utilisateur signalé</th>
                     <th>Signalé par</th>
                     <th>Titre</th>
-                    <th>Contenu</th>
+                    <th>Motif</th>
                     <th>Date</th>
                     <th>Id</th>
                     <th class="text-end">Action</th>
@@ -96,19 +98,17 @@ $signalements = $req->fetchAll(PDO::FETCH_ASSOC);
                     <?php foreach ($signalements as $s): ?>
                         <tr>
                             <td>
-                                <?php if ($s['reponse_signalee'] !== null): ?>
-                                    <?= nl2br(htmlspecialchars($s['reponse_signalee'])) ?>
-                                    <?php if ($s['id_post'] !== null): ?>
-                                        <br><a href="sujet.php?id=<?= (int)$s['id_post'] ?>" class="small">Sujet : <?= htmlspecialchars($s['titre_sujet']) ?></a>
-                                    <?php endif; ?>
+                                <?php if ($s['message_signale'] !== null): ?>
+                                    <?= nl2br(htmlspecialchars($s['message_signale'])) ?>
+                                    <br><a href="<?= htmlspecialchars($s['lien']) ?>" class="btn btn-outline-primary btn-sm mt-1">Voir le message</a>
                                 <?php else: ?>
-                                    <span class="text-muted">Réponse non disponible</span>
+                                    <span class="text-muted">Message non disponible</span>
                                 <?php endif; ?>
                             </td>
                             <td><span class="badge bg-danger"><?= htmlspecialchars($s['nom_signale']) ?></span></td>
                             <td><?= htmlspecialchars($s['nom_auteur']) ?></td>
                             <td class="fw-semibold"><?= htmlspecialchars($s['titre']) ?></td>
-                            <td><?= nl2br(htmlspecialchars($s['contenu'])) ?></td>
+                            <td><?= (htmlspecialchars($s['contenu'])) ?></td>
                             <td class="text-muted small"><?= htmlspecialchars($s['date_signalement']) ?></td>
                             <td><?= (int)$s['id_signalement'] ?></td>
                             <td class="text-end">
