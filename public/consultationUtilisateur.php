@@ -1,5 +1,42 @@
 <?php
+
 session_start();
+
+
+require_once "../src/repository/UtilisateurRepository.php";
+require_once "../src/repository/AlumniRepository.php";
+
+require_once "../src/repository/EtudiantRepository.php";
+require_once "../src/repository/PartenaireRepository.php";
+
+switch($_POST["role"]) {
+    case "alumni":
+        $rep= new AlumniRepository();
+        $user=$rep->getAlumni($_POST["id"]);
+        break;
+    case "professeur":
+        require_once "../src/model/Professeur.php";
+        require_once "../src/repository/ProfesseurRepository.php";
+        $rep= new ProfesseurRepository();
+        $user=$rep->getProfesseur($_POST["id"]);
+        break;
+    case "etudiant":
+        $rep= new EtudiantRepository();
+        $user=$rep->getEtudiant($_POST["id"]);
+        break;
+    case "partenaire":
+        $rep= new PartenaireRepository();
+        $user=$rep->getPartenaire($_POST["id"]);
+        break;
+    case "gestionnaire":
+        $rep= new GestionnaireRepository();
+        $user=$rep->getGestionnaire($_POST["id"]);
+        break;
+    default:
+        $user=null;
+        break;
+}
+
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -51,8 +88,8 @@ session_start();
 <header class="hero">
     <div class="container">
         <div class="eyebrow">LPRS · Accueil</div>
-        <?php if(isset($_SESSION["id_utilisateur"])){?>
-            <h1>Bonjour <?=$_SESSION["prenom"]?>, bienvenue sur ton espace administration LPRS.</h1>
+        <?php if(isset($_SESSION["id"])){?>
+            <h1>Consulter le profil de </h1>
         <?php }else{ ?>
             <h1>Créer votre compte ou connectez vous pour accéder a votre espace LPRS</h1>
         <?php }?>
@@ -60,3 +97,121 @@ session_start();
         <p>Retrouvez ici la gestion des utilisateurs et d'autres éléments d'administration</p>
     </div>
 </header>
+<div class="profil-main">
+
+
+
+    <div class="profil-box">
+        <form method="POST" action="../src/traitement/modifierProfil.php">
+            <div class="col-lg-9">
+                <div class="box_profil mb-4">
+                    <h6>
+                        Informations personnelles
+                    </h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small-t">
+                                Prénom
+                            </label>
+                            <input class="form-control form-control-sm" type="text" name='prenom'value="<?= htmlspecialchars($user->getPrenom(), ENT_QUOTES); ?>"/>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small-t">
+                                Nom
+                            </label>
+                            <input class="form-control form-control-sm" type="text"  name='nom' value="<?= htmlspecialchars($user->getNom(), ENT_QUOTES); ?>"/>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small-t">
+                                Adresse e-mail
+                            </label>
+                            <input class="form-control form-control-sm" type="email" name="email" value="<?= htmlspecialchars($user->getEmail(), ENT_QUOTES); ?>" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small-t">
+                                role
+                            </label>
+                            <input class="form-control form-control-sm" type="role" name="role" value="<?= $_POST['role'] ?>"   readonly />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small-t">
+                                Date d'inscription
+                            </label>
+                            <input class="form-control form-control-sm" type="text" name="date_inscription" value="<?= $user->getDateInscription()  ?>"   readonly />
+                        </div>
+                    </div>
+                    <h6 class="mt-4">
+                        Mon profil specialisé (<?=$_POST["role"]?>)
+                    </h6>
+                    <div class="row g-3">
+                    <?php
+                    switch($_POST["role"]) {
+                        case "alumni":?>
+
+                        <?php case "professeur":
+                            require_once "../src/model/ProfesseurFormation.php";
+                            require_once "../src/repository/ProfesseurFormationRepository.php";
+                            require_once "../src/model/Formation.php";
+                            require_once "../src/repository/FormationRepository.php";
+                            $repProfForm=new ProfesseurFormationRepository();
+                            $repFormation=new FormationRepository();
+                            $pf=$repProfForm->getFormationsByProfesseur($_POST["id"]);
+                            $idFormations=array();
+                            foreach($pf as $pf2) {
+                                $idFormations[]=$pf2->getRefFormation();
+                            }
+                            ?>
+                            <div class="col-md-6">
+                                <label class="form-label small-t" for="classe">Formation(s)</label>
+                                <?php foreach ($idFormations as $idFormation) {?>
+                                    <input class="form-control form-control-sm" type="text" id="classe" value="<?= $repFormation->getFormation($idFormation)->getNomFormation() ?>" readonly/>
+                                <?php }?>
+                            </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small-t" for="promotion">Promotion</label>
+                                    <input class="form-control form-control-sm" type="text" id="promotion"
+                                           value="<?= htmlspecialchars((string) $user->getSpecialite(), ENT_QUOTES) ?>" readonly/>
+                                </div>
+
+                            </div>
+                            <?php break; ?>
+
+                        <?php case "etudiant":?>
+
+                        <?php case "partenaire":?>
+
+                        <?php case "gestionnaire":?>
+
+                        <?php default:?>
+
+
+                    <?php } ?>
+                    </div>
+                    <div class="row g-3">
+
+
+
+
+                        <div class="col-md-6">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small-t">
+                                CV
+                            </label>
+                            <input class="form-control form-control-sm" type="file"/>
+                        </div>
+                    </div>
+                    <div class="text-end mt-3">
+                        <button type="submit" class="btn btn-primary">
+                            Enregistrer les modifications
+                        </button>
+                    </div>
+                </div>
+                <input type="hidden" name="id" value="<?= $_POST["id"] ?>"/>
+                <input type="hidden" name="role" value="<?= $_POST['role'] ?>"/>
+        </form>
+    </div>
+
+</div>
+</body>
+</html>

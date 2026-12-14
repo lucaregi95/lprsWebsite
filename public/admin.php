@@ -128,9 +128,10 @@ if(!(isset($_SESSION['statut_validation'])) || ($_SESSION['statut_validation'] !
 
                                         </form>
                                         <form method="post" action="consultationUtilisateur.php" class="d-inline">
-                                            <input type="hidden" name="id" value="<?= $u->getIdUtilisateur() ?>">
+                                            <input type="hidden" name="id" id="id" value="<?= $u->getIdUtilisateur() ?>">
+                                            <input type="hidden" name="role" id="role" value="<?= $u->getRole() ?>">
 
-                                            <button name="action" value="modifier" class="btn btn-sm btn-outline-primary">Consulter le profil</button>
+                                            <button type="submit" name="action" value="modifier" class="btn btn-sm btn-outline-primary">Consulter le profil</button>
                                         </form>
                                     </td>
                                 </tr>
