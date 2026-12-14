@@ -213,7 +213,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                                                         <div class="modal-body">
                                                             <p class="mb-1">Voulez-vous vraiment bannir <strong id="banNom"></strong> ?</p>
-                                                            <p class="small text-muted mb-0">Cette action empêchera l'utilisateur d'accéder à la plateforme.</p>
+                                                            <p class="small text-muted mb-0">Cette action entrainera la suppression du compte</p>
 
                                                             <input type="hidden" name="id_utilisateur" id="banId">
                                                             <input type="hidden" name="role" id="banRole">
@@ -228,11 +228,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                             </div>
                                         </div>
                                         <?php } ?>
+                                        <?php if($u->getStatutValidation() != "admin"){?>
                                         <form method="post" action="consultationUtilisateur.php" class="d-inline">
                                             <input type="hidden" name="id" value="<?= $u->getIdUtilisateur() ?>">
-
+                                            <input type="hidden" name="role" value="gestionnaire">
+                                            <input type="hidden" name="source" value="gestionnaire.php">
                                             <button name="action" value="modifier" class="btn btn-sm btn-outline-primary">Consulter le profil</button>
                                         </form>
+                                        <?php } ?>
                                     </td>
                                 </tr>
                             <?php } ?>

@@ -33,7 +33,7 @@ if(!(isset($_SESSION['id_utilisateur']))){
     $vueRole=$result['role'];
 
     // Liste de tous les utilisateurs dont le rôle est "professeur"
-    $sql = "SELECT id_utilisateur, nom, prenom FROM v_utilisateurwithrole WHERE role = :role";
+    $sql = "SELECT id_utilisateur, nom, prenom FROM v_utilisateurwithrole WHERE role = :role COLLATE utf8mb4_unicode_ci";
     $req = $connexionBdd->prepare($sql);
     $req->execute([':role' => 'professeur']);
     $profUtilisateurs = $req->fetchAll(PDO::FETCH_ASSOC);   // tableau de lignes : un professeur par ligne
