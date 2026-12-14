@@ -13,20 +13,20 @@ $connexionBdd = $bdd->getConnexionBdd();
 if (isset($_POST['supprimer']) && isset($_POST['id_signalement'])) {
     $req = $connexionBdd->prepare("DELETE FROM signalement WHERE id_signalement = :id");
     $req->execute(['id' => $_POST['id_signalement']]);
-    header("location:admin_signalements.php?supprime=1");
+    header("location:admin_signalement.php?supprime=1");
     exit();
 }
 
 $recherche = $_GET['recherche'] ?? '';
 
 $sql = "SELECT s.id_signalement, s.titre, s.contenu, s.date AS date_signalement,
-               a.nom AS nom_auteur, c.nom AS nom_signale,
-               r.contenu AS reponse_signalee, p.id_post, p.titre AS titre_sujet
+               a.nom AS nom_auteur, c.nom AS nom_signale, s.lien,
+               COALESCE(r.contenu, p.contenu) AS message_signale
         FROM signalement s
         INNER JOIN utilisateur a ON s.ref_signalant = a.id_utilisateur
         INNER JOIN utilisateur c ON s.ref_signale = c.id_utilisateur
-        LEFT JOIN reponse r ON s.ref_reponse = r.id_reponse
-        LEFT JOIN post p ON r.ref_post = p.id_post
+        LEFT JOIN post p ON s.lien = CONCAT('sujet.php?id=', p.id_post)
+        LEFT JOIN reponse r ON s.lien = CONCAT('sujet.php?id=', r.ref_post, '#reponse-', r.id_reponse)
         WHERE 1=1";
 $params = [];
 
@@ -41,6 +41,24 @@ $sql .= " ORDER BY s.date DESC";
 $req = $connexionBdd->prepare($sql);
 $req->execute($params);
 $signalements = $req->fetchAll(PDO::FETCH_ASSOC);
+
+$personnesSignalement = $connexionBdd->query(
+        "SELECT u.nom, COUNT(*) AS total
+     FROM signalement s
+     INNER JOIN utilisateur u ON s.ref_signale = u.id_utilisateur
+     GROUP BY u.id_utilisateur, u.nom
+     ORDER BY total DESC"
+)->fetchAll(PDO::FETCH_ASSOC);
+
+$personnesSignalement = $connexionBdd->query(
+        "SELECT u.nom, COUNT(*) AS total, MAX(s.date) AS dernier
+     FROM signalement s
+     INNER JOIN utilisateur u ON s.ref_signale = u.id_utilisateur
+     GROUP BY u.id_utilisateur, u.nom
+     ORDER BY total DESC"
+)->fetchAll(PDO::FETCH_ASSOC);
+
+
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -58,6 +76,43 @@ $signalements = $req->fetchAll(PDO::FETCH_ASSOC);
     <?php if (isset($_GET['supprime'])): ?>
         <div class="alert alert-success">Signalement supprimé.</div>
     <?php endif; ?>
+    <div class="card shadow-sm mb-3">
+        <div class="card-header">Utilisateurs signalés</div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Utilisateur</th>
+                    <th>Nb de signalements</th>
+                    <th>Dernier signalement</th>
+                    <th class="text-end">Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <?php if (empty($personnesSignalement)): ?>
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-3">Aucun utilisateur signalé</td>
+                    </tr>
+                <?php else: ?>
+                    <?php foreach ($personnesSignalement as $p): ?>
+                        <tr>
+                            <td><?= htmlspecialchars($p['nom']) ?></td>
+                            <td><span class="badge bg-danger"><?= $p['total'] ?></span></td>
+                            <td class="text-muted small"><?= htmlspecialchars($p['dernier']) ?></td>
+                            <td class="text-end">
+                                <a href="admin_signalement.php?recherche=<?= ($p['nom']) ?>"
+                                   class="btn btn-outline-primary btn-sm">Voir les signalements</a>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer">
+            <a href="admin_signalement.php">Voir tous les signalements</a>
+        </div>
+    </div>
 
     <div class="card border-danger shadow-sm">
         <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
@@ -77,11 +132,11 @@ $signalements = $req->fetchAll(PDO::FETCH_ASSOC);
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                 <tr>
-                    <th>Réponse signalée</th>
+                    <th>Message signalé</th>
                     <th>Utilisateur signalé</th>
                     <th>Signalé par</th>
                     <th>Titre</th>
-                    <th>Contenu</th>
+                    <th>Motif</th>
                     <th>Date</th>
                     <th>Id</th>
                     <th class="text-end">Action</th>
@@ -93,27 +148,25 @@ $signalements = $req->fetchAll(PDO::FETCH_ASSOC);
                         <td colspan="8" class="text-center text-muted py-4">Aucun signalement</td>
                     </tr>
                 <?php else: ?>
-                    <?php foreach ($signalements as $s): ?>
+                    <?php foreach ($signalements as $signalement): ?>
                         <tr>
                             <td>
-                                <?php if ($s['reponse_signalee'] !== null): ?>
-                                    <?= nl2br(htmlspecialchars($s['reponse_signalee'])) ?>
-                                    <?php if ($s['id_post'] !== null): ?>
-                                        <br><a href="sujet.php?id=<?= (int)$s['id_post'] ?>" class="small">Sujet : <?= htmlspecialchars($s['titre_sujet']) ?></a>
-                                    <?php endif; ?>
+                                <?php if ($signalement['message_signale'] !== null): ?>
+                                    <?= (htmlspecialchars($signalement['message_signale'])) ?>
+                                    <br><a href="<?= htmlspecialchars($signalement['lien']) ?>" class="btn btn-outline-primary btn-sm mt-1">Voir le message</a>
                                 <?php else: ?>
-                                    <span class="text-muted">Réponse non disponible</span>
+                                    <span class="text-muted">Message non disponible</span>
                                 <?php endif; ?>
                             </td>
-                            <td><span class="badge bg-danger"><?= htmlspecialchars($s['nom_signale']) ?></span></td>
-                            <td><?= htmlspecialchars($s['nom_auteur']) ?></td>
-                            <td class="fw-semibold"><?= htmlspecialchars($s['titre']) ?></td>
-                            <td><?= nl2br(htmlspecialchars($s['contenu'])) ?></td>
-                            <td class="text-muted small"><?= htmlspecialchars($s['date_signalement']) ?></td>
-                            <td><?= (int)$s['id_signalement'] ?></td>
+                            <td><span class="badge bg-danger"><?= htmlspecialchars($signalement['nom_signale']) ?></span></td>
+                            <td><?= htmlspecialchars($signalement['nom_auteur']) ?></td>
+                            <td class="fw-semibold"><?= htmlspecialchars($signalement['titre']) ?></td>
+                            <td><?= (htmlspecialchars($signalement['contenu'])) ?></td>
+                            <td class="text-muted small"><?= htmlspecialchars($signalement['date_signalement']) ?></td>
+                            <td><?= $signalement['id_signalement'] ?></td>
                             <td class="text-end">
                                 <form method="post" onsubmit="return confirm('Supprimer ce signalement ?')">
-                                    <input type="hidden" name="id_signalement" value="<?= (int)$s['id_signalement'] ?>">
+                                    <input type="hidden" name="id_signalement" value="<?= $signalement['id_signalement'] ?>">
                                     <button type="submit" name="supprimer" class="btn btn-outline-danger btn-sm">Supprimer</button>
                                 </form>
                             </td>

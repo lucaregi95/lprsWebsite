@@ -38,10 +38,23 @@ if(!(isset($_SESSION['id_utilisateur']))){
     $req->execute([':role' => 'professeur']);
     $profUtilisateurs = $req->fetchAll(PDO::FETCH_ASSOC);   // tableau de lignes : un professeur par ligne
 
+    // Liste de tous les utilisateurs dont le rôle est "alumni" (sauf l'utilisateur connecté)
+    $sql = "SELECT id_utilisateur, nom, prenom FROM v_utilisateurwithrole WHERE role = :role COLLATE utf8mb4_unicode_ci AND id_utilisateur != :id";
+    $req = $connexionBdd->prepare($sql);
+    $req->execute([':role' => 'alumni', ':id' => $idUser]);
+    $alumniUtilisateurs = $req->fetchAll(PDO::FETCH_ASSOC);
+
+    // Liste de tous les utilisateurs dont le rôle est "partenaire" (sauf l'utilisateur connecté)
+    $sql = "SELECT id_utilisateur, nom, prenom FROM v_utilisateurwithrole WHERE role = :role COLLATE utf8mb4_unicode_ci AND id_utilisateur != :id";
+    $req = $connexionBdd->prepare($sql);
+    $req->execute([':role' => 'partenaire', ':id' => $idUser]);
+    $partenaireUtilisateurs = $req->fetchAll(PDO::FETCH_ASSOC);
+
 
     function nbInscrits($idevent) {
         $connexionBdd = (new Bdd())->getConnexionBdd();
-        $sql = "SELECT COUNT(*) FROM participe WHERE ref_evenement = :idevent";
+        // On ne compte que les inscrits (est_orga = 2) : les organisateurs (est_orga = 1) ne sont pas des inscrits
+        $sql = "SELECT COUNT(*) FROM participe WHERE ref_evenement = :idevent AND est_orga = 2";
         $req = $connexionBdd->prepare($sql);
         $req->execute([':idevent' => $idevent]);
         return $req->fetchColumn();
@@ -207,6 +220,39 @@ if(!(isset($_SESSION['id_utilisateur']))){
                                     </select>
                                     <small class="form-hint">Un professeur doit faire partie des organisateurs pour que l'évènement soit publié.</small>
                                 </div>
+                            <?php else: ?>
+                                <div class="mb-3">
+                                    <label class="form-label" for="add-alumni">Alumni organisateur</label>
+                                    <select class="form-event" id="add-alumni" name="ref_alumni">
+                                        <option value="" disabled selected>Choisir un alumni</option>
+                                        <?php foreach ($alumniUtilisateurs as $alumniUtilisateur): ?>
+                                            <option value="<?= $alumniUtilisateur['id_utilisateur'] ?>"><?= $alumniUtilisateur['prenom'] . ' ' . $alumniUtilisateur['nom'] ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label" for="add-partenaire">Partenaire organisateur</label>
+                                    <select class="form-event" id="add-partenaire" name="ref_partenaire">
+                                        <option value="" disabled selected>Choisir un partenaire</option>
+                                        <?php foreach ($partenaireUtilisateurs as $partenaireUtilisateur): ?>
+                                            <option value="<?= $partenaireUtilisateur['id_utilisateur'] ?>"><?= $partenaireUtilisateur['prenom'] . ' ' . $partenaireUtilisateur['nom'] ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label" for="add-prof">Professeur organisateur</label>
+                                    <select class="form-event" id="add-prof" name="ref_professeur">
+                                        <option value="" disabled selected>Choisir un professeur</option>
+                                        <?php foreach ($profUtilisateurs as $profUtilisateur): ?>
+                                            <?php if ($profUtilisateur['id_utilisateur'] != $idUser): ?>
+                                                <option value="<?= $profUtilisateur['id_utilisateur'] ?>"><?= $profUtilisateur['prenom'] . ' ' . $profUtilisateur['nom'] ?></option>
+                                            <?php endif; ?>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <small class="form-hint">Vous pouvez ajouter des co-organisateurs de profils différents.</small>
+                                </div>
                             <?php endif; ?>
                         </div>
 
@@ -300,7 +346,8 @@ if(!(isset($_SESSION['id_utilisateur']))){
                         $lng = $evenement->getLng();
                         $aPosition = ($lat !== null && $lat !== '' && $lng !== null && $lng !== '');
 
-                        $sql="SELECT u.id_utilisateur, u.nom,u.prenom,u.email FROM  participe as p INNER JOIN `utilisateur` as u  on p.ref_utilisateur = u.id_utilisateur  Where p.ref_evenement = :id";
+                        // Organisateurs (est_orga = 1) puis inscrits (est_orga = 2), avec leur statut
+                        $sql="SELECT u.id_utilisateur, u.nom, u.prenom, u.email, p.est_orga FROM participe as p INNER JOIN `utilisateur` as u on p.ref_utilisateur = u.id_utilisateur WHERE p.ref_evenement = :id ORDER BY p.est_orga ASC, u.nom ASC";
                         $req = $connexionBdd->prepare($sql);
                         $req->execute([':id'=>$evenement->getIdEvenement()]);
                         $listesInscrit = $req->fetchAll();
@@ -350,7 +397,7 @@ if(!(isset($_SESSION['id_utilisateur']))){
 
                                 <div class="event-foot">
                                     <?php if ($peutModifier): ?>
-                                        <button type="button" class="btn btn-success btn-sm"
+                                        <button type="button" class="btn btn-inscrits btn-sm"
                                                 data-bs-toggle="modal" data-bs-target="#inscrit<?= $id ?>">
                                             Voir inscrit
                                         </button>
@@ -570,7 +617,7 @@ if(!(isset($_SESSION['id_utilisateur']))){
                                 <div class="modal-content">
                                     <div class="modal-header">
                                         <div class="min-w-0">
-                                            <div class="eyebrow">Inscrit à l'évènement</div>
+                                            <div class="eyebrow">Organisateurs et inscrits</div>
                                             <h5 class="modal-title"><?= $evenement->getTitre() ?></h5>
                                         </div>
                                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
@@ -578,32 +625,45 @@ if(!(isset($_SESSION['id_utilisateur']))){
 
                                     <div class="modal-body">
 
-                                        <div class="table-responsive">
-                                            <table class="EventTab-table">
+                                        <div class="table-wrap">
+                                            <table class="table-inscrits">
+                                                <!-- Largeur fixe de chaque colonne : le tableau garde la même forme quel que soit le contenu -->
+                                                <colgroup>
+                                                    <col style="width:17%">
+                                                    <col style="width:17%">
+                                                    <col style="width:26%">
+                                                    <col style="width:18%">
+                                                    <col style="width:22%">
+                                                </colgroup>
                                                 <thead>
-                                                <tr class="EventTab-head">
-                                                    <th>nom</th>
-                                                    <th>prenom</th>
-                                                    <th>email</th>
-                                                    <th>id</th>
-                                                    <th>désinscrire</th>
+                                                <tr>
+                                                    <th>Nom</th>
+                                                    <th>Prénom</th>
+                                                    <th>Email</th>
+                                                    <th>Statut</th>
+                                                    <th>Action</th>
                                                 </tr>
                                                 </thead>
                                                 <tbody>
-                                                <?php foreach ($listesInscrit as $inscritsDeLevent) {?>
-                                                    <tr class="EventTab-row">
-                                                        <?php if ($peutModifier): ?>
+                                                <?php foreach ($listesInscrit as $inscritsDeLevent) { ?>
+                                                    <tr>
+                                                        <td><?= $inscritsDeLevent['nom'] ?></td>
+                                                        <td><?= $inscritsDeLevent['prenom'] ?></td>
+                                                        <td class="cellule-email"><?= $inscritsDeLevent['email'] ?></td>
+
+                                                        <?php if ($inscritsDeLevent['est_orga'] == 1): ?>
+                                                            <!-- Organisateur : visible dans la liste mais impossible à supprimer -->
+                                                            <td><span class="tag">Organisateur</span></td>
+                                                            <td><span class="non-supprimable"><i class="bi bi-lock"></i> Non supprimable</span></td>
                                                         <?php else: ?>
-                                                        <td class="EventTab"><?= ($inscritsDeLevent['nom']); ?></td>
-                                                        <td class="EventTab"><?= ($inscritsDeLevent['prenom']); ?></td>
-                                                        <td class="EventTab"><?= ($inscritsDeLevent['email']); ?></td>
-                                                        <td class="EventTab">
-                                                            <form method="POST" action="../src/traitement/suppParticipe.php">
-                                                                <input type="hidden" name="id_evenement" value="<?=  $evenement->getIdEvenement() ?>">
-                                                                <input type="hidden" name="id_user" value="<?= $inscritsDeLevent['id_utilisateur'] ?>">
-                                                                <button class="btn btn-outline-danger">Supprimer</button>
-                                                            </form>
-                                                        </td>
+                                                            <td><span class="tag tag-ok">Inscrit</span></td>
+                                                            <td>
+                                                                <form method="POST" action="../src/traitement/suppParticipe.php">
+                                                                    <input type="hidden" name="id_evenement" value="<?= $evenement->getIdEvenement() ?>">
+                                                                    <input type="hidden" name="id_user" value="<?= $inscritsDeLevent['id_utilisateur'] ?>">
+                                                                    <button class="btn btn-outline-danger btn-sm">Désinscrire</button>
+                                                                </form>
+                                                            </td>
                                                         <?php endif; ?>
                                                     </tr>
                                                 <?php } ?>

@@ -10,6 +10,19 @@ if($userVerif!=null){
 }else{
 
 if(isset($_POST['type'])){
+
+    // Rattachement a une entreprise
+    if ($_POST['type'] == 'alumni' || $_POST['type'] == 'partenaire') {
+        require_once "../src/traitement/resoudreEntreprise.php";
+        $resultat = resoudreEntreprise($_POST, $_POST['type'] == 'partenaire');
+        if ($resultat['erreur'] !== null) {
+            header("Location: inscription.php?erreur=" . $resultat['erreur']);
+            exit;
+        }
+        // newAlumni.php / newPartenaire.php lisent $_POST['ref_entreprise']
+        $_POST['ref_entreprise'] = $resultat['id'];
+    }
+
     switch ($_POST['type']) {
         case 'etudiant':
             require_once "../src/model/Etudiant.php";
@@ -17,7 +30,6 @@ if(isset($_POST['type'])){
             require_once "../src/traitement/newEtudiant.php";
 
             if (isset($etudiant)){
-                var_dump($_POST["cv_etudiant"]);
                 $rep = new EtudiantRepository();
                 $rep -> ajouterEtudiant($etudiant);
                 header("Location: connexion.php");
@@ -54,7 +66,7 @@ if(isset($_POST['type'])){
                 $lastId = $rep -> ajouterProfesseur($professeur);
                 if(isset($_POST["formations"])){
                 foreach($_POST["formations"] as $formation){
-                    $professeurFormation = new professeurFormation(null,$lastId,$formation);
+                    $professeurFormation = new ProfesseurFormation($lastId, $formation);
                     $rep2->ajouterProfesseurFormations($professeurFormation);
                 }}
                 header("Location: connexion.php");
