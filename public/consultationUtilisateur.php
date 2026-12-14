@@ -217,9 +217,11 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                             <input class="form-control form-control-sm" type="text" name="date_inscription" value="<?= $user->getDateInscription()  ?>"   readonly />
                         </div>
                     </div>
+                    <?php if($_POST['role'] != 'gestionnaire'){ ?>
                     <h6 class="mt-4">
                         Mon profil specialisé (<?=$_POST["role"]?>)
                     </h6>
+                    <?php } ?>
                     <div class="row g-3">
                     <?php
                     switch($_POST["role"]) {
@@ -363,9 +365,11 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                             break;
 
 
-                       case "gestionnaire":?>
+                       case "gestionnaire":
+                           break;?>
 
-                        <?php default:?>
+                        <?php default:
+                            break;?>
 
 
                     <?php } ?>
