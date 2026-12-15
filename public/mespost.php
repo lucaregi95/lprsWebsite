@@ -63,7 +63,7 @@ $categoriesPresentes = array_values(array_unique(array_column($sujets, 'categori
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width,initial-scale=1" name="viewport"/>
-    <title>Campus - Mes sujets</title>
+    <title>LPRS - Mes sujets</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
     <link href="style/style.css" rel="stylesheet"/>
@@ -246,7 +246,7 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
 <header class="hero pb-5">
     <div class="container d-flex justify-content-between align-items-end flex-wrap gap-3">
         <div>
-            <div class="eyebrow">Campus · Forum</div>
+            <div class="eyebrow">LPRS · Forum</div>
             <h1>Mes posts et participations</h1>
             <p>Retrouve les sujets que tu as publiés ou auxquels tu as répondu.</p>
         </div>
@@ -347,7 +347,7 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
 </main>
 
 <footer>
-    <div class="container">© 2026 Campus. Tous droits réservés.</div>
+    <div class="container">© 2026 LPRS. Tous droits réservés.</div>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

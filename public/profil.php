@@ -7,10 +7,12 @@ require_once "../src/model/Utilisateur.php";
 require_once "../src/model/Etudiant.php";
 require_once "../src/model/Alumni.php";
 require_once "../src/model/Professeur.php";
+require_once "../src/model/Gestionnaire.php";
 require_once "../src/repository/UtilisateurRepository.php";
 require_once "../src/repository/ProfesseurRepository.php";
 require_once "../src/repository/EtudiantRepository.php";
 require_once "../src/repository/AlumniRepository.php";
+require_once "../src/repository/GestionnaireRepository.php";
 require_once "../src/repository/PromotionRepository.php";
 require_once "../src/repository/PartenaireRepository.php";
 require_once "../src/model/Promotion.php";
@@ -51,6 +53,10 @@ switch ($_SESSION['role']) {
         break;
     case 'partenaire':
         $infos = (new PartenaireRepository())->getPartenaire($id_utilisateur);
+        break;
+    case 'gestionnaire':
+        $infos = (new GestionnaireRepository())->getGestionnaire($id_utilisateur);
+
 }
 ?>
 <!DOCTYPE html>
@@ -59,7 +65,7 @@ switch ($_SESSION['role']) {
     <meta charset="utf-8"/>
     <meta content="width=device-width,initial-scale=1" name="viewport"/>
     <title>
-        Campus - Profil
+        LPRS - Profil
     </title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
@@ -172,6 +178,18 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
         </div>
     </div>
 </nav>
+<header class="hero">
+    <div class="container">
+        <div class="eyebrow">LPRS · Accueil</div>
+        <?php if(isset($_SESSION["id_utilisateur"])){?>
+            <h1>Bonjour <?=$_SESSION["prenom"]?>, bienvenue sur ton espace LPRS.</h1>
+        <?php }else{ ?>
+            <h1>Créer votre compte ou connectez vous pour accéder a votre espace LPRS</h1>
+        <?php }?>
+
+        <p>Consulter votre profil et modifier des informations.</p>
+    </div>
+</header>
 <main>
 
     <div class="profil-layout">
@@ -288,7 +306,7 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
         </div>
     </div>
     <div class="container mt-2">
-        © 2026 Campus. Tous droits réservés.
+        © 2026 LPRS. Tous droits réservés.
     </div>
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
