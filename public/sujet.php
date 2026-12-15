@@ -7,17 +7,10 @@ if (!isset($_SESSION['nom']) || !isset($_SESSION['prenom'])) {
     exit();
 }
 
-if ($_SESSION['statut_validation'] == 'admin') {
-  $sqlDelete ="DELETE FROM post WHERE id_post = :id";
-    $sqlDelete->execute(['id' => $_POST['id_signalement']]);
-    header("location:sujet.php?supprime=1");
-    exit();
-}
-
 $bdd = new Bdd();
 $connexionBdd = $bdd->getConnexionBdd();
 
-$id_post = ($_GET['id'] ?? 0);
+$id_post = (int)($_GET['id'] ?? 0);
 $ref_utilisateur = $_SESSION['id_utilisateur'];
 
 $stmt = $connexionBdd->prepare("SELECT v.*, p.* FROM post AS p INNER JOIN v_utilisateurwithrole AS v ON p.ref_utilisateur = v.id_utilisateur WHERE p.id_post = :id");
@@ -29,13 +22,38 @@ if (!$sujet) {
     exit();
 }
 
+if (isset($_POST['supprimer_sujet']) && ($_SESSION['statut_validation'] ?? '') === 'admin') {
+    $sql4 = "DELETE FROM reponse WHERE ref_post = :id";
+    $req = $connexionBdd->prepare($sql4);
+    $req->execute(['id' => $id_post]);
+
+    $sql3 = "DELETE FROM post WHERE id_post = :id";
+    $req = $connexionBdd->prepare($sql3);
+    $req->execute(['id' => $id_post]);
+
+    header("location:forum.php?supprime=1");
+    exit();
+}
+if (isset($_POST['supprimer_reponse'], $_POST['id_reponse'])) {
+    if (($_SESSION['statut_validation'] ?? '') === 'admin') {
+        $sql5 = "DELETE FROM reponse WHERE id_reponse = :id AND ref_post = :post";
+        $req = $connexionBdd->prepare($sql5);
+        $req->execute(['id' => $_POST['id_reponse'], 'post' => $id_post]);
+    } else {
+        $sql5 = "DELETE FROM reponse WHERE id_reponse = :id AND ref_post = :post AND ref_utilisateur = :utilisateur";
+        $req = $connexionBdd->prepare($sql5);
+        $req->execute(['id' => $_POST['id_reponse'], 'post' => $id_post, 'utilisateur' => $ref_utilisateur]);
+    }
+    header("Location: sujet.php?id=" . $id_post);
+    exit();
+}
+
 
 if (isset($_POST['ref_signale'], $_POST['titre'], $_POST['contenu'])) {
     $lien = "sujet.php?id=" . $id_post;
     if (isset($_POST['ref_reponse'])) {
-        $lien .= "#reponse-" . $_POST['ref_reponse'];
+        $lien .= "#reponse-" . (int)$_POST['ref_reponse'];
     }
-
 
     $dejaSignale = $connexionBdd->prepare("SELECT COUNT(*) FROM signalement WHERE ref_signalant = :u AND lien = :lien");
     $dejaSignale->execute(['u' => $ref_utilisateur, 'lien' => $lien]);
@@ -44,15 +62,15 @@ if (isset($_POST['ref_signale'], $_POST['titre'], $_POST['contenu'])) {
         $resultat = "deja";
     } else {
         $query = $connexionBdd->prepare(
-                "INSERT INTO signalement (ref_signalant, ref_signale, titre, contenu, date, lien)
+            "INSERT INTO signalement (ref_signalant, ref_signale, titre, contenu, date, lien)
              VALUES (:ref_signalant, :ref_signale, :titre, :contenu, NOW(), :lien)"
         );
         $query->execute([
-                'ref_signalant' => $ref_utilisateur,
-                'ref_signale'   => $_POST['ref_signale'],
-                'titre'         => $_POST['titre'],
-                'contenu'       => $_POST['contenu'],
-                'lien'          => $lien
+            'ref_signalant' => $ref_utilisateur,
+            'ref_signale'   => $_POST['ref_signale'],
+            'titre'         => $_POST['titre'],
+            'contenu'       => $_POST['contenu'],
+            'lien'          => $lien
         ]);
         $resultat = "ok";
     }
@@ -61,16 +79,16 @@ if (isset($_POST['ref_signale'], $_POST['titre'], $_POST['contenu'])) {
     exit();
 }
 
-
-if (isset($_POST['submit_btn']) && !empty(trim($_POST['contenu'] ?? ''))) {
+// Nouvelle réponse
+if (isset($_POST['submit_btn']) && !empty(($_POST['contenu'] ?? ''))) {
     $query = $connexionBdd->prepare(
-            "INSERT INTO reponse (contenu, datetime_reponse, ref_utilisateur, ref_post)
+        "INSERT INTO reponse (contenu, datetime_reponse, ref_utilisateur, ref_post)
          VALUES (:contenu, NOW(), :ref_utilisateur, :ref_post)"
     );
     $query->execute([
-            'contenu'         => $_POST['contenu'],
-            'ref_utilisateur' => $ref_utilisateur,
-            'ref_post'        => $id_post
+        'contenu'         => $_POST['contenu'],
+        'ref_utilisateur' => $ref_utilisateur,
+        'ref_post'        => $id_post
     ]);
     header("Location: sujet.php?id=" . $id_post);
     exit();
@@ -199,11 +217,12 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
 <div class="container py-4" style="max-width: 800px;">
 
     <a href="forum.php" class="btn btn-outline-primary mb-3">&larr; Retour au forum</a>
-    <?php if (($_GET['signal'] ?? '') === 'ok'): ?>
+
+    <?php if (($_GET['signal'] ?? '') === 'ok') { ?>
         <div class="alert alert-success">Votre signalement a bien été envoyé.</div>
-    <?php elseif (($_GET['signal'] ?? '') === 'deja'): ?>
+    <?php } elseif (($_GET['signal'] ?? '') === 'deja') { ?>
         <div class="alert alert-warning">Vous avez déjà signalé ce message.</div>
-    <?php endif; ?>
+    <?php } ?>
 
     <!-- Sujet -->
     <div class="card border-primary shadow-sm mb-4">
@@ -216,10 +235,18 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                     Par <strong><?= htmlspecialchars($sujet['nom']) ?></strong>
                     <span class="badge bg-primary"><?= htmlspecialchars($sujet['role']) ?></span>
                 </div>
-                <button class="btn btn-outline-danger btn-sm" type="button"
-                        data-bs-toggle="collapse" data-bs-target="#signalSujet">
-                    Signaler
-                </button>
+
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-danger btn-sm" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#signalSujet">
+                        Signaler
+                    </button>
+                    <?php if (($_SESSION['statut_validation'] ?? '') === 'admin') { ?>
+                        <form method="post" onsubmit="return confirm('Supprimer ce sujet et toutes ses réponses ?')">
+                            <button type="submit" name="supprimer_sujet" class="btn btn-danger btn-sm">Supprimer le sujet</button>
+                        </form>
+                    <?php } ?>
+                </div>
             </div>
 
             <p class="mb-0"><?= (htmlspecialchars($sujet['contenu'])) ?></p>
@@ -235,12 +262,13 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
         </div>
     </div>
 
+    <!-- Réponses -->
     <h2 class="h5 mb-3">Réponses <span class="badge bg-secondary"><?= count($reponses) ?></span></h2>
-    <?php if (empty($reponses)): ?>
+    <?php if (empty($reponses)) { ?>
         <div class="alert alert-info">Aucune réponse pour le moment.</div>
-    <?php endif; ?>
+    <?php } ?>
 
-    <?php foreach ($reponses as $i => $reponse): ?>
+    <?php foreach ($reponses as $reponse) { ?>
         <div class="card shadow-sm mb-3" id="reponse-<?= $reponse['id_reponse'] ?>">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-start mb-2">
@@ -249,13 +277,21 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                         · <?= htmlspecialchars($reponse['datetime_reponse']) ?>
                     </div>
                     <button class="btn btn-outline-danger btn-sm" type="button"
-                            data-bs-toggle="collapse" data-bs-target="#signal<?= $i ?>">
+                            data-bs-toggle="collapse" data-bs-target="#signal<?= $reponse['id_reponse'] ?>">
                         Signaler
-                    </button>
-                </div>
-                <p class="mb-0"><?= (htmlspecialchars($reponse['contenu'])) ?></p>
 
-                <div class="collapse mt-3" id="signal<?= $i ?>">
+                    </button>
+                    <?php if (($_SESSION['statut_validation'] ?? '') === 'admin' || $reponse['ref_utilisateur'] == $ref_utilisateur) { ?>
+                        <form method="post" onsubmit="return confirm('Supprimer cette réponse ?')">
+                            <input type="hidden" name="id_reponse" value="<?= (int)$reponse['id_reponse'] ?>">
+                            <button type="submit" name="supprimer_reponse" class="btn btn-danger btn-sm">Supprimer</button>
+                        </form>
+                    <?php } ?>
+
+                </div>
+                <p class="mb-0"><?= nl2br(htmlspecialchars($reponse['contenu'])) ?></p>
+
+                <div class="collapse mt-3" id="signal<?= $reponse['id_reponse'] ?>">
                     <form method="post" class="border border-danger rounded p-3 bg-danger-subtle">
                         <input type="hidden" name="ref_signale" value="<?= $reponse['ref_utilisateur'] ?>">
                         <input type="hidden" name="ref_reponse" value="<?= $reponse['id_reponse'] ?>">
@@ -266,8 +302,7 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                 </div>
             </div>
         </div>
-    <?php endforeach; ?>
-
+    <?php } ?>
 
     <div class="card border-success shadow-sm">
         <div class="card-header bg-success text-white">Répondre</div>
