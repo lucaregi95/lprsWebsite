@@ -7,6 +7,8 @@ if (!isset($_SESSION['nom']) || !isset($_SESSION['prenom']) || !isset($_SESSION[
     exit();
 }
 
+
+
 $bdd = new Bdd();
 $connexionBdd = $bdd->getConnexionBdd();
 
