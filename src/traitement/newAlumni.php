@@ -7,7 +7,7 @@ if(isset($_POST['nom']) && isset($_POST['prenom']) && isset($_POST['email']) && 
     $ref_utilisateur = (isset($_POST['ref_utilisateur'])) ? $_POST['ref_utilisateur'] : null;
     $ref_entreprise = (isset($_POST['ref_entreprise'])) ? $_POST['ref_entreprise'] : null;
     $poste_occupe = (isset($_POST['poste_occupe'])) ? $_POST['poste_occupe'] : null;
-    $cv = (isset($_POST['cv'])) ? $_POST['cv'] : null;
+    $cv = $_POST['cv'] ?? null;
     $mdp= $_POST['mdp'];
     if (substr($mdp, 0, 4) != '$2y$') {//compare les 4 caracteres a partir du caractere 0
         $mdp = password_hash($mdp, PASSWORD_DEFAULT);

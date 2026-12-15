@@ -2,15 +2,17 @@
 
 session_start();
 
-
+require_once "../src/model/Utilisateur.php";
 require_once "../src/repository/UtilisateurRepository.php";
-require_once "../src/repository/AlumniRepository.php";
 
-require_once "../src/repository/EtudiantRepository.php";
-require_once "../src/repository/PartenaireRepository.php";
+
+
+
 
 switch($_POST["role"]) {
     case "alumni":
+        require_once "../src/model/Alumni.php";
+        require_once "../src/repository/AlumniRepository.php";
         $rep= new AlumniRepository();
         $user=$rep->getAlumni($_POST["id"]);
         break;
@@ -21,14 +23,20 @@ switch($_POST["role"]) {
         $user=$rep->getProfesseur($_POST["id"]);
         break;
     case "etudiant":
+        require_once "../src/model/Etudiant.php";
+        require_once "../src/repository/EtudiantRepository.php";
         $rep= new EtudiantRepository();
         $user=$rep->getEtudiant($_POST["id"]);
         break;
     case "partenaire":
+        require_once "../src/model/Partenaire.php";
+        require_once "../src/repository/PartenaireRepository.php";
         $rep= new PartenaireRepository();
         $user=$rep->getPartenaire($_POST["id"]);
         break;
     case "gestionnaire":
+        require_once "../src/model/Gestionnaire.php";
+        require_once "../src/repository/GestionnaireRepository.php";
         $rep= new GestionnaireRepository();
         $user=$rep->getGestionnaire($_POST["id"]);
         break;
@@ -49,38 +57,107 @@ switch($_POST["role"]) {
     <link href="style/style.css" rel="stylesheet"/>
 </head>
 <body>
+<?php
+// ===== Navbar (identique sur toutes les pages, seul le lien actif change) =====
+$navConnecte      = isset($_SESSION['id_utilisateur']);
+$navRole          = $_SESSION['role'] ?? '';
+$navEstAdmin      = ($_SESSION['statut_validation'] ?? '') === 'admin';
+$navEstGestion    = $navRole === 'gestionnaire';
+$navEstProf       = $navRole === 'professeur';
+$navPeutAdmin     = $navEstAdmin || $navEstGestion;
+$navVoitEtudiants = $navEstProf || $navPeutAdmin;
+$navLibelleRole = [
+    'etudiant'     => 'Étudiant',
+    'alumni'       => 'Alumni',
+    'partenaire'   => 'Entreprise',
+    'professeur'   => 'Professeur',
+    'gestionnaire' => 'Gestionnaire',
+][$navRole] ?? '';
+if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
+?>
 <nav class="navbar navbar-expand-lg">
     <div class="container">
         <a class="brand" href="accueil.php">
             <img class="logo" src="img/logo.png" alt="LPRS">
         </a>
-        <button class="navbar-toggler" data-bs-target="#m" data-bs-toggle="collapse">
+        <button class="navbar-toggler" type="button" data-bs-target="#navLprs" data-bs-toggle="collapse" aria-label="Menu">
             <span class="navbar-toggler-icon"></span>
         </button>
-        <div class="collapse navbar-collapse" id="m">
-            <ul class="navbar-nav ms-4 me-auto">
-                <li class="nav-item"><a class="nav-link" href="accueil.php">Accueil</a></li>
 
-                <?php if(isset($_SESSION['statut_validation']) && $_SESSION['statut_validation'] == 'admin') { ?>
-                    <li class="nav-item"><a class="nav-link active" href="admin.php">Administration</a></li>
+        <div class="collapse navbar-collapse" id="navLprs">
+            <ul class="navbar-nav ms-4 me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="accueil.php">Accueil</a>
+                </li>
+
+                <?php if ($navConnecte) { ?>
+                    <li class="nav-item">
+                        <a class="nav-link" href="evenement.php">Évènements</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="offre.php">Offres</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="forum.php">Forum</a>
+                    </li>
+
+                    <?php if ($navVoitEtudiants) { ?>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Annuaires</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="annuaireAlumni.php">Alumnis</a></li>
+                                <li><a class="dropdown-item" href="annuaireEtudiants.php">Étudiants</a></li>
+                            </ul>
+                        </li>
+                    <?php } else { ?>
+                        <li class="nav-item">
+                            <a class="nav-link" href="annuaireAlumni.php">Annuaire</a>
+                        </li>
+                    <?php } ?>
+
+                    <?php if ($navPeutAdmin) { ?>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle active" href="#" data-bs-toggle="dropdown">Administration</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="admin.php">Validation des comptes</a></li>
+                                <li><a class="dropdown-item" href="gestionnaire.php">Gestionnaires</a></li>
+                                <li><a class="dropdown-item" href="formation/tabFormation.php">Formations</a></li>
+                                <?php if ($navEstAdmin) { ?>
+                                    <li><a class="dropdown-item" href="admin_signalement.php">Signalements</a></li>
+                                <?php } ?>
+                            </ul>
+                        </li>
+                    <?php } ?>
                 <?php } ?>
             </ul>
 
-
-            <?php if(isset($_SESSION["id_utilisateur"])){ ?>
+            <?php if ($navConnecte) { ?>
                 <div class="dropdown">
                     <a class="text-decoration-none text-dark d-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">
-                        <span class="avatar"><?php echo $_SESSION["prenom"][0].$_SESSION["nom"][0] ?></span>
-                        <span class="small"><?php echo $_SESSION["prenom"]." ".$_SESSION["nom"]." " ?><i class="bi bi-chevron-down"></i></span>
+                        <span class="avatar"><?= htmlspecialchars(mb_substr($_SESSION['prenom'] ?? '', 0, 1) . mb_substr($_SESSION['nom'] ?? '', 0, 1)) ?></span>
+                        <span class="small">
+                            <?= htmlspecialchars(($_SESSION['prenom'] ?? '') . ' ' . ($_SESSION['nom'] ?? '')) ?>
+                            <?php if ($navLibelleRole !== '') { ?>
+                                <span class="badge text-bg-light border ms-1"><?= $navLibelleRole ?></span>
+                            <?php } ?>
+                            <i class="bi bi-chevron-down"></i>
+                        </span>
                     </a>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="profil.php">Profil</a></li>
-                        <li><a class="dropdown-item" href="deconnexion.php">Déconnexion</a></li>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="profil.php"><i class="bi bi-person me-2"></i>Profil</a></li>
+                        <li><a class="dropdown-item" href="mespost.php"><i class="bi bi-chat-square-text me-2"></i>Mes posts</a></li>
+                        <?php if (!$navPeutAdmin) { ?>
+                            <li><a class="dropdown-item" href="contact.php"><i class="bi bi-envelope me-2"></i>Contacter un gestionnaire</a></li>
+                        <?php } ?>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="deconnexion.php"><i class="bi bi-box-arrow-right me-2"></i>Déconnexion</a></li>
                     </ul>
                 </div>
-            <?php }else{ ?>
-                <a class="nav-link" href="inscription.php">Inscription/</a>
-                <a class="nav-link" href="connexion.php">Connexion</a>
+            <?php } else { ?>
+                <div class="d-flex gap-2">
+                    <a class="nav-link" href="inscription.php">Inscription</a>
+                    <a class="nav-link" href="connexion.php">Connexion</a>
+                </div>
             <?php } ?>
         </div>
     </div>
@@ -91,10 +168,10 @@ switch($_POST["role"]) {
         <?php if(isset($_SESSION["id"])){?>
             <h1>Consulter le profil de </h1>
         <?php }else{ ?>
-            <h1>Créer votre compte ou connectez vous pour accéder a votre espace LPRS</h1>
+            <h1>Consultation du profil</h1>
         <?php }?>
 
-        <p>Retrouvez ici la gestion des utilisateurs et d'autres éléments d'administration</p>
+        <p>Retrouvez ici un profil specifique permettant de consulter ses informations</p>
     </div>
 </header>
 <div class="profil-main">
@@ -102,7 +179,7 @@ switch($_POST["role"]) {
 
 
     <div class="profil-box">
-        <form method="POST" action="../src/traitement/modifierProfil.php">
+        <form method="POST" action="modifierUtilisateur.php">
             <div class="col-lg-9">
                 <div class="box_profil mb-4">
                     <h6>
@@ -113,7 +190,7 @@ switch($_POST["role"]) {
                             <label class="form-label small-t">
                                 Prénom
                             </label>
-                            <input class="form-control form-control-sm" type="text" name='prenom'value="<?= htmlspecialchars($user->getPrenom(), ENT_QUOTES); ?>"/>
+                            <input class="form-control form-control-sm" type="text" name='prenom' value="<?= htmlspecialchars($user->getPrenom(), ENT_QUOTES); ?>"/>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label small-t">
@@ -125,13 +202,13 @@ switch($_POST["role"]) {
                             <label class="form-label small-t">
                                 Adresse e-mail
                             </label>
-                            <input class="form-control form-control-sm" type="email" name="email" value="<?= htmlspecialchars($user->getEmail(), ENT_QUOTES); ?>" />
+                            <input class="form-control form-control-sm" type="email" readonly name="email" value="<?= htmlspecialchars($user->getEmail(), ENT_QUOTES); ?>" />
                         </div>
                         <div class="col-md-6">
                             <label class="form-label small-t">
                                 role
                             </label>
-                            <input class="form-control form-control-sm" type="role" name="role" value="<?= $_POST['role'] ?>"   readonly />
+                            <input class="form-control form-control-sm" type="text" name="role" value="<?= $_POST['role'] ?>"   readonly />
                         </div>
                         <div class="col-md-6">
                             <label class="form-label small-t">
@@ -140,15 +217,56 @@ switch($_POST["role"]) {
                             <input class="form-control form-control-sm" type="text" name="date_inscription" value="<?= $user->getDateInscription()  ?>"   readonly />
                         </div>
                     </div>
+                    <?php if($_POST['role'] != 'gestionnaire'){ ?>
                     <h6 class="mt-4">
                         Mon profil specialisé (<?=$_POST["role"]?>)
                     </h6>
+                    <?php } ?>
                     <div class="row g-3">
                     <?php
                     switch($_POST["role"]) {
-                        case "alumni":?>
+                        case "alumni":
+                         require_once "../src/model/Promotion.php";
+                         require_once "../src/repository/PromotionRepository.php";
+                         require_once "../src/model/Entreprise.php";
+                         require_once "../src/repository/EntrepriseRepository.php";
+                         $prom=new PromotionRepository();
+                         $promotion=$prom->getPromotion($user->getRefPromotion());
+                         if ($user->getRefEntreprise() != null){
+                             $etpRep=new EntrepriseRepository();
+                             $entreprise=$etpRep->getEntreprise($user->getRefEntreprise());
+                         }else{
+                             $entreprise=null;
+                         }
 
-                        <?php case "professeur":
+
+                        ?>
+                            <div class="col-12">
+                                <label class="form-label small-t">
+                                    CV
+                                </label>
+
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small-t" for="classe">Promotion</label>
+                                   <input class="form-control form-control-sm" type="text" id="ref_promotion" value="<?= $promotion->getAnnee() ?>" readonly/>
+
+                            </div>
+                        <?php if(isset($entreprise)){?>
+                            <div class="col-md-6">
+                                <label class="form-label small-t" for="classe">Entreprise</label>
+                                <input class="form-control form-control-sm" type="text" id="ref_entreprise" value="<?= $entreprise->getNomEntreprise() ?>" readonly/>
+
+                            </div>
+                        <?php }else{?>
+                            <div class="col-md-6">
+                                <label class="form-label small-t" for="classe">Entreprise</label>
+                                <input class="form-control form-control-sm" type="text" id="ref_entreprise" value="Pas d'entreprise" readonly/>
+
+                            </div>
+                        <?php }
+                            break;
+                         case "professeur":
                             require_once "../src/model/ProfesseurFormation.php";
                             require_once "../src/repository/ProfesseurFormationRepository.php";
                             require_once "../src/model/Formation.php";
@@ -156,6 +274,7 @@ switch($_POST["role"]) {
                             $repProfForm=new ProfesseurFormationRepository();
                             $repFormation=new FormationRepository();
                             $pf=$repProfForm->getFormationsByProfesseur($_POST["id"]);
+                            if($pf!=null){
                             $idFormations=array();
                             foreach($pf as $pf2) {
                                 $idFormations[]=$pf2->getRefFormation();
@@ -164,54 +283,122 @@ switch($_POST["role"]) {
                             <div class="col-md-6">
                                 <label class="form-label small-t" for="classe">Formation(s)</label>
                                 <?php foreach ($idFormations as $idFormation) {?>
-                                    <input class="form-control form-control-sm" type="text" id="classe" value="<?= $repFormation->getFormation($idFormation)->getNomFormation() ?>" readonly/>
+                                    <input class="form-control form-control-sm" type="text" id="formation" value="<?= $repFormation->getFormation($idFormation)->getNomFormation() ?>" readonly/>
                                 <?php }?>
                             </div>
+                            <?php }else{ ?>
+                        <div class="col-md-6">
+                            <label class="form-label small-t" for="formation">Formation(s)</label>
+                            <input class="form-control form-control-sm" type="text" id="formation"
+                                    readonly placeholder="Pas de formation"/>
+                        </div><?php } ?>
                                 <div class="col-md-6">
-                                    <label class="form-label small-t" for="promotion">Promotion</label>
-                                    <input class="form-control form-control-sm" type="text" id="promotion"
-                                           value="<?= htmlspecialchars((string) $user->getSpecialite(), ENT_QUOTES) ?>" readonly/>
+                                    <label class="form-label small-t" for="specialite">Spécialité</label>
+                                    <input class="form-control form-control-sm" type="text" id="specialite"
+                                           value="<?= htmlspecialchars((string) $user->getSpecialite(), ENT_QUOTES) ?>" placeholder="Pas de spécialité"/>
                                 </div>
+
 
                             </div>
                             <?php break; ?>
 
-                        <?php case "etudiant":?>
+                        <?php case "etudiant":
+                            require_once "../src/model/Formation.php";
+                            require_once "../src/repository/FormationRepository.php";
+                            require_once "../src/model/Promotion.php";
+                            require_once "../src/repository/PromotionRepository.php";
+                            $repForm=new FormationRepository();
+                            $repProm=new PromotionRepository();
+                            $promotion=$repProm->getPromotion($user->getRefPromotion());
+                            $formation=$repForm->getFormation($user->getRefFormation());
+                            ?>
+                            <div class="col-12">
+                                <?php if (!empty($user->getCv())) { ?>
+                                    <p class="small-t mb-1">
+                                        CV actuel :
+                                        <a href="img/cv/<?= htmlspecialchars($user->getCv()) ?>" target="_blank">Voir le CV</a>
+                                    </p>
+                                <?php }else{?>
+                                <p class="small-t mb-1">
+                                    Pas de CV renseigné
 
-                        <?php case "partenaire":?>
+                                </p>
+                                <?php }?>
 
-                        <?php case "gestionnaire":?>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small-t" for="ref_promotion">Promotion</label>
+                                <input class="form-control form-control-sm" type="text" id="ref_promotion" value="<?= $promotion->getAnnee() ?>" readonly/>
 
-                        <?php default:?>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small-t" for="ref_formation">Formation</label>
+                                <input class="form-control form-control-sm" type="text" id="ref_formation" value="<?= $formation->getNomFormation() ?>" readonly/>
+
+                            </div>
+
+
+                        <?php break; case "partenaire":
+                            require_once "../src/model/Entreprise.php";
+                            require_once "../src/repository/EntrepriseRepository.php";
+                            if ($user->getRefEntreprise() != null){
+                                $etpRep=new EntrepriseRepository();
+                                $entreprise=$etpRep->getEntreprise($user->getRefEntreprise());
+                            }else{
+                                $entreprise=null;
+                            }?>
+                            <div class="col-md-6">
+                                <label class="form-label small-t" for="poste_occupe">Poste occupé</label>
+                                <input class="form-control form-control-sm" type="text" id="poste_occupe" value="<?= $user->getPosteOccupe() ?>" readonly/>
+
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small-t" for="poste_occupe">Motif d'inscription</label>
+                                <input class="form-control form-control-sm" type="text" id="poste_occupe" value="<?= $user->getMotifInscription() ?>" readonly/>
+
+                            </div>
+                            <?php if(isset($entreprise)){?>
+                            <div class="col-md-6">
+                                <label class="form-label small-t" for="ref_entreprise">Entreprise</label>
+                                <input class="form-control form-control-sm" type="text" id="ref_entreprise" value="<?= $entreprise->getNomEntreprise() ?>" readonly/>
+
+                            </div>
+                        <?php }else{?>
+                            <div class="col-md-6">
+                                <label class="form-label small-t" for="ref_entreprise">Entreprise</label>
+                                <input class="form-control form-control-sm" type="text" id="ref_entreprise" value="Pas d'entreprise" readonly/>
+
+                            </div>
+                        <?php }
+                            break;
+
+
+                       case "gestionnaire":
+                           break;?>
+
+                        <?php default:
+                            break;?>
 
 
                     <?php } ?>
                     </div>
-                    <div class="row g-3">
 
-
-
-
-                        <div class="col-md-6">
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label small-t">
-                                CV
-                            </label>
-                            <input class="form-control form-control-sm" type="file"/>
-                        </div>
-                    </div>
                     <div class="text-end mt-3">
                         <button type="submit" class="btn btn-primary">
                             Enregistrer les modifications
                         </button>
+                        <a href="<?php echo $_POST["source"]?>" class="btn btn-danger">Retour</a>
                     </div>
                 </div>
-                <input type="hidden" name="id" value="<?= $_POST["id"] ?>"/>
+                <input type="hidden" name="id_utilisateur" value="<?= $_POST["id"] ?>"/>
                 <input type="hidden" name="role" value="<?= $_POST['role'] ?>"/>
+            <?php if(isset($_POST['source'])) {?>
+            <input type="hidden" name="source" value="<?= $_POST["source"] ?>"/>
+            <?php } ?>
         </form>
     </div>
 
 </div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

@@ -73,8 +73,8 @@ body{
 .btn-primary:hover{
     background: #fff;
     border-color: var(--b2);
-    /*border-radius: 150px;*/
-    color: #fff;
+    border-radius: 150px;
+    color: #193efd;
 }
 .btn-primary {
     background: var(--b2);
@@ -927,13 +927,13 @@ textarea.form-event {
         width: 100%;
     }
 }
-<<<<<<< HEAD
 
-.EventTab-table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0 12px;
-}
+
+        .EventTab-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 12px;
+        }
 
 
 .EventTab {
@@ -978,7 +978,6 @@ textarea.form-event {
 .EventTab-head th:first-child { border-radius: 50px 0 0 50px; padding-left: 28px; }
 .EventTab-head th:last-child  { border-radius: 0 50px 50px 0; }
 
-=======
 /* Conteneur général : centre la boîte du profil */
 .profil-main {
     display: flex;
@@ -1053,3 +1052,322 @@ textarea.form-event {
     }
 }
 >>>>>>> f0150d49b5eb266bcbd2703cf97c0df2e0736697
+
+    /* Règle vide : protège la règle suivante du marqueur de conflit Git encore présent plus haut */
+.separateur-conflit {}
+
+/* ===== Accueil : calendrier du mois ===== */
+.calendrier-titre {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: .8rem;
+}
+.calendrier {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    text-align: center;
+}
+.calendrier .nom-jour {
+    padding: .3rem 0;
+    font-size: .7rem;
+    font-weight: 600;
+    color: var(--m);
+}
+.calendrier .jour {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1 / 1;
+    border-radius: 8px;
+    font-size: .8rem;
+    color: var(--t);
+}
+.calendrier .jour.passe {
+    color: #a0a7c2;
+}
+.calendrier .jour.aujourdhui {
+    border: 1px solid var(--b);
+    font-weight: 700;
+    color: var(--b);
+}
+.calendrier .jour.avec-event {
+    background: var(--b);
+    color: #fff;
+    font-weight: 700;
+}
+.calendrier .jour.avec-event.passe {
+    background: var(--c);
+    color: var(--b);
+}
+.calendrier .jour.avec-event.aujourdhui {
+    box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--b);
+}
+
+.legende-calendrier {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem 1rem;
+    margin-top: 1rem;
+    font-size: .72rem;
+    color: var(--m);
+}
+.pastille {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: .25rem;
+    border-radius: 3px;
+    vertical-align: middle;
+}
+.pastille.pleine  { background: var(--b); }
+.pastille.claire  { background: var(--c); border: 1px solid #b8c6ff; }
+.pastille.contour { border: 1px solid var(--b); }
+
+/* ===== Accueil : liste des évènements du mois ===== */
+a.row-i {
+    color: var(--t);
+}
+.row-i.passe {
+    opacity: .6;
+}
+
+/* ===== Accueil : liste déroulante des évènements ===== */
+.liste-scroll {
+    max-height: 440px;
+    overflow-y: auto;
+    padding-right: .4rem;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: #b8c6ff transparent;
+}
+.groupe-jour {
+    scroll-margin-top: .5rem;
+}
+/* Quand on clique sur un jour du calendrier, l'évènement correspondant est mis en valeur */
+.groupe-jour:target .row-i {
+    background: var(--c);
+    border-color: var(--b);
+    opacity: 1;
+}
+
+/* ===== Accueil : calendrier interactif ===== */
+.calendrier a.jour {
+    position: relative;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform .12s ease, background .12s ease;
+}
+.calendrier a.jour:hover,
+.calendrier a.jour:focus {
+    transform: scale(1.08);
+    background: var(--b2);
+    color: #fff;
+}
+.nb-event {
+    position: absolute;
+    top: 2px;
+    right: 3px;
+    min-width: 14px;
+    padding: 0 3px;
+    border-radius: 7px;
+    background: #fff;
+    color: var(--b);
+    border: 1px solid var(--b);
+    font-size: .58rem;
+    line-height: 12px;
+}
+/* Infobulle : cachée par défaut, visible au survol ou au focus (sans JavaScript) */
+.infobulle {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    width: max-content;
+    min-width: 140px;
+    max-width: 220px;
+    padding: .5rem .7rem;
+    border-radius: 8px;
+    background: var(--t);
+    color: #fff;
+    font-size: .72rem;
+    font-weight: 400;
+    line-height: 1.3;
+    text-align: left;
+    pointer-events: none;
+}
+.infobulle b,
+.infobulle em {
+    display: block;
+}
+.infobulle b {
+    font-weight: 600;
+}
+.infobulle em {
+    margin-bottom: .35rem;
+    font-style: normal;
+    color: #c9d1f5;
+}
+.infobulle em:last-child {
+    margin-bottom: 0;
+}
+.calendrier a.jour:hover .infobulle,
+.calendrier a.jour:focus .infobulle {
+    display: block;
+}
+
+/* ===== Accueil : flèches du calendrier ===== */
+.cal-nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--l);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--b);
+    text-decoration: none;
+    transition: background .15s ease, color .15s ease;
+}
+a.cal-nav:hover {
+    background: var(--b);
+    border-color: var(--b);
+    color: #fff;
+}
+.cal-nav.disabled {
+    color: #c3c8de;
+    background: var(--soft);
+    cursor: not-allowed;
+}
+
+/* ===== Bouton "Voir inscrit" : bleu de la direction artistique ===== */
+.btn-inscrits {
+    background: var(--b);
+    border: 1px solid var(--b);
+    border-radius: 150px;
+    color: #fff;
+}
+.btn-inscrits:hover,
+.btn-inscrits:focus {
+    background: #fff;
+    border-color: var(--b);
+    color: var(--b);
+}
+
+/* ===== Tableau des organisateurs et inscrits ===== */
+.table-wrap {
+    border: 1px solid var(--l);
+    border-radius: 12px;
+    overflow-x: auto;
+}
+.table-inscrits {
+    width: 100%;
+    min-width: 620px;
+    table-layout: fixed;          /* colonnes de largeur fixe (voir <colgroup>) */
+    border-collapse: collapse;
+    font-size: .85rem;
+}
+.table-inscrits th {
+    padding: .75rem 1rem;
+    background: var(--c);
+    border-bottom: 1px solid var(--l);
+    font-size: .75rem;
+    font-weight: 600;
+    text-align: left;
+    color: var(--b);
+}
+.table-inscrits td {
+    padding: .7rem 1rem;
+    border-bottom: 1px solid var(--l);
+    vertical-align: middle;
+    color: var(--t);
+    overflow-wrap: anywhere;      /* un long nom ou email passe à la ligne au lieu d'élargir la colonne */
+}
+.table-inscrits tbody tr:last-child td {
+    border-bottom: 0;
+}
+.table-inscrits tbody tr:hover td {
+    background: var(--soft);
+}
+.table-inscrits form {
+    margin: 0;
+}
+.non-supprimable {
+    font-size: .75rem;
+    color: var(--m);
+    white-space: nowrap;
+}
+
+/* ===== Accueil : présentation du lycée (texte aéré, sans cadres) ===== */
+.presentation {
+    margin-bottom: 2.5rem;
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid var(--l);
+}
+.presentation-titre {
+    margin: .2rem 0 1.5rem;
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+.presentation h6 {
+    margin-bottom: 1rem;
+    font-size: .95rem;
+    font-weight: 700;
+    color: var(--b);
+}
+/* Petit trait bleu sous les titres */
+.presentation h6::after,
+.presentation-titre::after {
+    content: "";
+    display: block;
+    width: 32px;
+    height: 3px;
+    margin-top: .45rem;
+    border-radius: 2px;
+    background: var(--b);
+}
+/* Cadre de chaque colonne */
+.presentation-col {
+    height: 100%;
+    padding: 1.5rem;
+}
+.presentation-col > p:last-child {
+    margin-bottom: 0;
+}
+.presentation p {
+    max-width: 62ch;
+    margin-bottom: .9rem;
+    font-size: .95rem;
+    line-height: 1.7;
+}
+.presentation .chiffre {
+    color: var(--b);
+}
+.groupe-titre {
+    margin: 1.1rem 0 .3rem;
+    font-size: .7rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--b);
+}
+.liste-formations {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.liste-formations li {
+    padding: .35rem 0;
+    font-size: .9rem;
+    line-height: 1.45;
+}
+.liste-formations small {
+    display: block;
+    font-size: .78rem;
+    color: var(--m);
+}
