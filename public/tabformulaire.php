@@ -7,7 +7,6 @@ if (!isset($_SESSION['id_utilisateur'])) {
     exit();
 }
 
-// Accès réservé aux administrateurs et gestionnaires
 $estAdmin   = ($_SESSION['statut_validation'] ?? '') === 'admin';
 $estGestion = ($_SESSION['role'] ?? '') === 'gestionnaire';
 if (!$estAdmin && !$estGestion) {
@@ -15,35 +14,23 @@ if (!$estAdmin && !$estGestion) {
     exit();
 }
 
-
-$colId          = 'id_formulaire';
-$colUtilisateur = 'ref_utilisateur';
-$colSujet       = 'sujet';
-$colMessage     = 'message';
-$colDate        = 'date';
-
-
 $bdd = new Bdd();
 $connexionBdd = $bdd->getConnexionBdd();
 
-
 if (isset($_POST['supprimer'])) {
-    $query = $connexionBdd->prepare("DELETE FROM formulaire_contact WHERE $colId = :id");
+    $query = $connexionBdd->prepare("DELETE FROM formulaire_contact WHERE id_formulaire = :id");
     $query->execute(['id' => (int) $_POST['id']]);
     header("Location: tabFormulaire.php?supprime=1");
     exit();
 }
 
-
 $query = $connexionBdd->query(
-    "SELECT f.$colId AS id, f.$colSujet AS sujet, f.$colMessage AS message, f.$colDate AS date_envoi,
-            u.nom, u.prenom
+    "SELECT f.id_formulaire AS id, f.sujet, f.message, f.date AS date_envoi, u.nom, u.prenom
      FROM formulaire_contact f
-     LEFT JOIN utilisateur u ON u.id_utilisateur = f.$colUtilisateur
-     ORDER BY f.$colDate DESC"
+     LEFT JOIN utilisateur u ON u.id_utilisateur = f.ref_utilisateur
+     ORDER BY f.id_formulaire DESC"
 );
 $messages = $query->fetchAll(PDO::FETCH_ASSOC);
-
 
 $navConnecte      = true;
 $navRole          = $_SESSION['role'] ?? '';
