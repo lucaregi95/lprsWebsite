@@ -79,7 +79,7 @@ if (isset($_POST['ref_signale'], $_POST['titre'], $_POST['contenu'])) {
     exit();
 }
 
-// Nouvelle réponse
+
 if (isset($_POST['submit_btn']) && !empty(($_POST['contenu'] ?? ''))) {
     $query = $connexionBdd->prepare(
         "INSERT INTO reponse (contenu, datetime_reponse, ref_utilisateur, ref_post)

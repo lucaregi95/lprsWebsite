@@ -342,11 +342,18 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                                 <?php }else{?>
                                     <p class="small-t mb-1">
                                         Pas de CV renseigné
-
                                     </p>
+
                                 <?php }?>
+                                <div class="col-12">
+                                <label class="form-label small-t">
+                                    CV
+                                </label>
+                                <input class="form-control form-control-sm" type="file" name="cv" id="cv_etudiant" accept=".pdf,application/pdf"/>
 
                             </div>
+                            </div>
+                        <div class ="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label small-t" for="ref_promotion">Promotion</label>
                                 <input class="form-control form-control-sm" type="text" id="ref_promotion" value="<?= $promotion->getAnnee() ?>" readonly/>
@@ -357,7 +364,7 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                                 <input class="form-control form-control-sm" type="text" id="ref_formation" value="<?= $formation->getNomFormation() ?>" readonly/>
 
                             </div>
-
+                    </div>
 
                             <?php break; case "partenaire":
                             require_once "../src/model/Entreprise.php";
