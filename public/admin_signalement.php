@@ -43,7 +43,7 @@ $req->execute($params);
 $signalements = $req->fetchAll(PDO::FETCH_ASSOC);
 
 $personnesSignalement = $connexionBdd->query(
-        "SELECT u.nom, COUNT(*) AS total
+    "SELECT u.nom, COUNT(*) AS total, MAX(s.date) AS dernier
      FROM signalement s
      INNER JOIN utilisateur u ON s.ref_signale = u.id_utilisateur
      GROUP BY u.id_utilisateur, u.nom
@@ -169,9 +169,9 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
 
     <a href="admin.php" class="btn btn-outline-primary mb-3">&larr; Retour à l'administration</a>
 
-    <?php if (isset($_GET['supprime'])): ?>
+    <?php if (isset($_GET['supprime'])){ ?>
         <div class="alert alert-success">Signalement supprimé.</div>
-    <?php endif; ?>
+    <?php }; ?>
     <div class="card shadow-sm mb-3">
         <div class="card-header">Utilisateurs signalés</div>
         <div class="table-responsive">
@@ -185,23 +185,23 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                 </tr>
                 </thead>
                 <tbody>
-                <?php if (empty($personnesSignalement)): ?>
+                <?php if (empty($personnesSignalement)) { ?>
                     <tr>
                         <td colspan="4" class="text-center text-muted py-3">Aucun utilisateur signalé</td>
                     </tr>
-                <?php else: ?>
-                    <?php foreach ($personnesSignalement as $p): ?>
+                <?php } else { ?>
+                    <?php foreach ($personnesSignalement as $personneSignalements) { ?>
                         <tr>
-                            <td><?= htmlspecialchars($p['nom']) ?></td>
-                            <td><span class="badge bg-danger"><?= $p['total'] ?></span></td>
-                            <td class="text-muted small"><?= htmlspecialchars($p['dernier']) ?></td>
+                            <td><?= htmlspecialchars($personneSignalements['nom']) ?></td>
+                            <td><span class="badge bg-danger"><?= $personneSignalements['total'] ?></span></td>
+                            <td class="text-muted small"><?= htmlspecialchars($personneSignalements['dernier']) ?></td>
                             <td class="text-end">
-                                <a href="admin_signalement.php?recherche=<?= ($p['nom']) ?>"
+                                <a href="admin_signalement.php?recherche=<?= ($personneSignalements['nom']) ?>"
                                    class="btn btn-outline-primary btn-sm">Voir les signalements</a>
                             </td>
                         </tr>
-                    <?php endforeach; ?>
-                <?php endif; ?>
+                    <?php } ?>
+                <?php } ?>
                 </tbody>
             </table>
         </div>
@@ -239,36 +239,36 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                 </tr>
                 </thead>
                 <tbody>
-                <?php if (empty($signalements)): ?>
+                <?php if (empty($signalements)){ ?>
                     <tr>
                         <td colspan="8" class="text-center text-muted py-4">Aucun signalement</td>
                     </tr>
-                <?php else: ?>
-                    <?php foreach ($signalements as $signalement): ?>
-                        <tr>
-                            <td>
-                                <?php if ($signalement['message_signale'] !== null): ?>
-                                    <?= (htmlspecialchars($signalement['message_signale'])) ?>
-                                    <br><a href="<?= htmlspecialchars($signalement['lien']) ?>" class="btn btn-outline-primary btn-sm mt-1">Voir le message</a>
-                                <?php else: ?>
-                                    <span class="text-muted">Message non disponible</span>
-                                <?php endif; ?>
-                            </td>
-                            <td><span class="badge bg-danger"><?= htmlspecialchars($signalement['nom_signale']) ?></span></td>
-                            <td><?= htmlspecialchars($signalement['nom_auteur']) ?></td>
-                            <td class="fw-semibold"><?= htmlspecialchars($signalement['titre']) ?></td>
-                            <td><?= (htmlspecialchars($signalement['contenu'])) ?></td>
-                            <td class="text-muted small"><?= htmlspecialchars($signalement['date_signalement']) ?></td>
-                            <td><?= $signalement['id_signalement'] ?></td>
-                            <td class="text-end">
-                                <form method="post" onsubmit="return confirm('Supprimer ce signalement ?')">
-                                    <input type="hidden" name="id_signalement" value="<?= $signalement['id_signalement'] ?>">
-                                    <button type="submit" name="supprimer" class="btn btn-outline-danger btn-sm">Supprimer</button>
-                                </form>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                <?php endif; ?>
+                <?php }else { ?>
+                <?php foreach ($signalements as $signalement) { ?>
+                    <tr>
+                        <td>
+                            <?php if ($signalement['message_signale'] !== null) { ?>
+                                <?= nl2br(htmlspecialchars($signalement['message_signale'])) ?>
+                                <br><a href="<?= htmlspecialchars($signalement['lien']) ?>" class="btn btn-outline-primary btn-sm mt-1">Voir le message</a>
+                            <?php } else { ?>
+                                <span class="text-muted">Message non disponible</span>
+                            <?php } ?>
+                        </td>
+                        <td><span class="badge bg-danger"><?= htmlspecialchars($signalement['nom_signale']) ?></span></td>
+                        <td><?= htmlspecialchars($signalement['nom_auteur']) ?></td>
+                        <td class="fw-semibold"><?= htmlspecialchars($signalement['titre']) ?></td>
+                        <td><?= htmlspecialchars($signalement['contenu']) ?></td>
+                        <td class="text-muted small"><?= htmlspecialchars($signalement['date_signalement']) ?></td>
+                        <td><?= (int)$signalement['id_signalement'] ?></td>
+                        <td class="text-end">
+                            <form method="post" onsubmit="return confirm('Supprimer ce signalement ?')">
+                                <input type="hidden" name="id_signalement" value="<?= (int)$signalement['id_signalement'] ?>">
+                                <button type="submit" name="supprimer" class="btn btn-outline-danger btn-sm">Supprimer</button>
+                            </form>
+                        </td>
+                    </tr>
+                <?php } ?>
+                <?php } ?>
                 </tbody>
             </table>
         </div>

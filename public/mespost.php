@@ -12,7 +12,7 @@ $connexionBdd = $bdd->getConnexionBdd();
 
 // Suppression d'un post (uniquement par son auteur)
 if (isset($_POST['supprimer_post'], $_POST['id_post'])) {
-    $idPost = (int)$_POST['id_post'];
+    $idPost = $_POST['id_post'];
     $idUser = $_SESSION['id_utilisateur'];
 
     // Réponses du post, seulement si le post appartient à l'utilisateur connecté
@@ -292,8 +292,8 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
             </div>
             <div class="d-flex flex-wrap gap-2" id="filtres">
                 <button type="button" class="chip on" data-cat="">Toutes</button>
-                <?php foreach ($categoriesPresentes as $cat) { ?>
-                    <button type="button" class="chip" data-cat="<?= htmlspecialchars($cat) ?>"><?= htmlspecialchars($cat) ?></button>
+                <?php foreach ($categoriesPresentes as $categoriesPresente) { ?>
+                    <button type="button" class="chip" data-cat="<?= htmlspecialchars($categoriesPresente) ?>"><?= htmlspecialchars($categoriesPresente) ?></button>
                 <?php } ?>
             </div>
         </div>

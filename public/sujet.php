@@ -7,10 +7,17 @@ if (!isset($_SESSION['nom']) || !isset($_SESSION['prenom'])) {
     exit();
 }
 
+if ($_SESSION['statut_validation'] == 'admin') {
+  $sqlDelete ="DELETE FROM post WHERE id_post = :id";
+    $sqlDelete->execute(['id' => $_POST['id_signalement']]);
+    header("location:sujet.php?supprime=1");
+    exit();
+}
+
 $bdd = new Bdd();
 $connexionBdd = $bdd->getConnexionBdd();
 
-$id_post = (int)($_GET['id'] ?? 0);
+$id_post = ($_GET['id'] ?? 0);
 $ref_utilisateur = $_SESSION['id_utilisateur'];
 
 $stmt = $connexionBdd->prepare("SELECT v.*, p.* FROM post AS p INNER JOIN v_utilisateurwithrole AS v ON p.ref_utilisateur = v.id_utilisateur WHERE p.id_post = :id");
