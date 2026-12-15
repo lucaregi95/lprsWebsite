@@ -1370,4 +1370,8 @@ a.cal-nav:hover {
     font-size: .78rem;
     color: var(--m);
 }
-
+.form-label.requis::after {
+    content: " *";
+    color: #e04e5c;
+    font-weight: 700;
+}
