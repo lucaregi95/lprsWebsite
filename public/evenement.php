@@ -243,6 +243,7 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                     <form method="POST" action="../src/traitement/newEvenement.php">
                         <div class="modal-body">
 
+
                             <div class="mb-3">
                                 <label class="form-label requis" for="add-titre">Nom de l'évènement</label>
                                 <input type="text" class="form-event" id="add-titre" name="titre" required>
@@ -277,6 +278,15 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                                     <label class="form-label requis" for="add-date">Date de l'évènement</label>
                                     <input type="date" min="<?= $demain ?>" class="form-event" id="add-date" name="date_evenement" required>
                                 </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label requis" for="type_evenement">Type Évènement</label>
+                                <input type="text" class="form-event" id="type_evenement" name="type_evenement" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label requis" for="elements_requis">Éléments requis</label>
+                                <textarea class="form-event" id="elements_requis" name="elements_requis" rows="3" required></textarea>
                             </div>
 
                             <?php if ($vueRole === "etudiant"): ?>
@@ -324,10 +334,7 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                                     <small class="form-hint">Vous pouvez ajouter des co-organisateurs de profils différents.</small>
                                 </div>
                             <?php endif; ?>
-                            <div class="col-sm-8">
-                                <label class="form-label requis" for="elements_requis">Eléments requis</label>
-                                <textarea class="form-event" id="elements_requis" name="elements_requis" required></textarea>
-                            </div>
+
 
                         </div>
 
@@ -458,7 +465,12 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                                 </div>
 
                                 <p class="event-desc"><?= $evenement->getDescription() ?></p>
-
+                                <?php if ($evenement->getTypeEvenement()): ?>
+                                    <div class="event-lieu">
+                                        <i class="bi bi-tag"></i>
+                                        <span><?= $evenement->getTypeEvenement() ?></span>
+                                    </div>
+                                <?php endif; ?>
                                 <div class="event-fill">
                                     <div class="event-fill-label">
                                     <span><i class="bi bi-people"></i>
@@ -558,11 +570,22 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                                                     <?= $evenement->getLieu()?>
                                                 </div>
                                             </div>
+                                            <div class="info-item info-wide">
+                                                <i class="bi bi-tag"></i>
+                                                <div>
+                                                    <span class="info-label">Type d'évènement</span>
+                                                    <?= $evenement->getTypeEvenement() ?>
+                                                </div>
+                                            </div>
                                         </div>
 
                                         <div class="mb-3">
                                             <span class="info-label">Description</span>
                                             <p class="mb-0 event-full-desc"><?= ($evenement->getDescription()) ?></p>
+                                        </div>
+                                        <div class="mb-3">
+                                            <span class="info-label">Éléments requis</span>
+                                            <p class="mb-0 event-full-desc"><?= $evenement->getElementsRequis() ?></p>
                                         </div>
 
                                         <?php if ($evenement->getLat() !== null && $evenement->getLng() !== null): ?>
@@ -629,6 +652,17 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                                                 <input type="text" class="form-event" name="titre"
                                                        value="<?= $evenement->getTitre() ?>" required>
                                             </div>
+                                            <div class="mb-3">
+                                                <label class="form-label requis">Type Évènement</label>
+                                                <input type="text" class="form-event" name="type_evenement"
+                                                       value="<?= $evenement->getTypeEvenement() ?>" required>
+                                            </div>
+
+                                            <div class="mb-3">
+                                                <label class="form-label requis">Éléments requis</label>
+                                                <input type="text" class="form-event" name="elements_requis"
+                                                       value="<?= $evenement->getElementsRequis() ?>" required>
+                                            </div>
 
                                             <div class="mb-3">
                                                 <label class="form-label requis">Description</label>
@@ -685,7 +719,6 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                                 </div>
                             </div>
                         </div>
-
 
                         <div class="modal fade inscrit-modal" id="inscrit<?= $id ?>" tabindex="-1" aria-hidden="true"
                              data-lat="<?= $lat ?>" data-lng="<?= $lng ?>">

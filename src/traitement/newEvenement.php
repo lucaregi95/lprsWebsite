@@ -12,7 +12,7 @@ if (empty($_SESSION['id_utilisateur'])) {
     exit;
 }
 
-if (isset($_POST['titre'], $_POST['description'], $_POST['lieu'], $_POST['nbr_places'], $_POST['lat'], $_POST['lng'],$_POST['date_evenement']) && $_POST['lat'] !== '' && $_POST['lng'] !== '') {
+if (isset($_POST['titre'], $_POST['description'], $_POST['lieu'], $_POST['nbr_places'], $_POST['lat'], $_POST['lng'],$_POST['date_evenement'], $_POST['type_evenement'],$_POST['elements_requis']) && $_POST['lat'] !== '' && $_POST['lng'] !== '' ) {
 
     $titre       = $_POST['titre'];
     $description = $_POST['description'];
@@ -22,9 +22,11 @@ if (isset($_POST['titre'], $_POST['description'], $_POST['lieu'], $_POST['nbr_pl
     $lng         = (float) $_POST['lng'];
     $date_evenement = $_POST['date_evenement'];
     $id_user     = (int) $_SESSION['id_utilisateur'];
+    $typeEvent   =  $_POST['type_evenement'];
+    $elementRequis = $_POST['elements_requis'];
 
     if ($titre !== '' && $nbr_places > 0) {
-        $evenement  = new Evenement(null, $titre, $description, $lieu, $nbr_places, $date_evenement, $lat, $lng);
+        $evenement  = new Evenement(null, $titre, $description, $lieu, $nbr_places, $date_evenement, $lat, $lng,$typeEvent, $elementRequis);
         $repository = new EvenementRepository();
         $idEvenement =$repository->ajouterEvenement($evenement);
 
