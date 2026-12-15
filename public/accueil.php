@@ -160,8 +160,14 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                     <?php } else { ?>
                         <li class="nav-item">
                             <a class="nav-link" href="annuaireAlumni.php">Annuaire</a>
+
                         </li>
-                    <?php } ?>
+                        <?php if($_SESSION["role"] == "alumni" || $_SESSION["role"] == "partenaire") { ?>
+                        <li class="nav-item">
+                            <a class="nav-link" href="entreprise.php">Entreprise</a>
+
+                        </li>
+                    <?php }} ?>
 
                     <?php if ($navPeutAdmin) { ?>
                         <li class="nav-item dropdown">
@@ -342,7 +348,7 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                                     <span class="infobulle">
                                         <?php foreach ($evenementsCalendrier[$jour] as $evenement): ?>
                                             <b><?= $evenement->getTitre() ?></b>
-                                            <em><?= $evenement->getLieu() ?></em>
+                                            <em><?= $evenement->getDescription() ?></em>
                                         <?php endforeach; ?>
                                     </span>
                                 </a>

@@ -368,14 +368,10 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                             }else{
                                 $entreprise=null;
                             }?>
+                        <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label small-t" for="poste_occupe">Poste occupé</label>
                                 <input class="form-control form-control-sm" type="text" id="poste_occupe" value="<?= $infos->getPosteOccupe() ?>" readonly/>
-
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label small-t" for="poste_occupe">Motif d'inscription</label>
-                                <input class="form-control form-control-sm" type="text" id="poste_occupe" value="<?= $infos->getMotifInscription() ?>" readonly/>
 
                             </div>
                             <?php if(isset($entreprise)){?>
@@ -390,7 +386,15 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                                 <input class="form-control form-control-sm" type="text" id="ref_entreprise" value="Pas d'entreprise" readonly/>
 
                             </div>
-                        <?php }
+                        <?php }?>
+
+                        </div>
+                            <div class="col-lg-6">
+                                <label class="form-label small-t" for="poste_occupe">Motif d'inscription</label>
+                                <textarea class="form-control form-control-sm" id="poste_occupe" readonly><?= $infos->getMotifInscription() ?>"</textarea></div>
+
+                            </div>
+                            <?php
                             break;
 
 

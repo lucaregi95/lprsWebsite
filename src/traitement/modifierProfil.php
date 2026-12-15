@@ -14,6 +14,9 @@ require_once "../../src/model/Alumni.php";
 require_once "../../src/repository/ProfesseurRepository.php";
 require_once "../../src/model/Professeur.php";
 
+require_once "../../src/repository/PartenaireRepository.php";
+require_once "../../src/model/Partenaire.php";
+
 require_once "../../public/upload.php";
 
 if (!isset($_SESSION['id_utilisateur'])) {
