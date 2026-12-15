@@ -10,6 +10,27 @@ if (!isset($_SESSION['id_utilisateur']) || !isset($_SESSION['nom']) || !isset($_
 $bdd = new Bdd();
 $connexionBdd = $bdd->getConnexionBdd();
 
+// Suppression d'un post (uniquement par son auteur)
+if (isset($_POST['supprimer_post'], $_POST['id_post'])) {
+    $idPost = (int)$_POST['id_post'];
+    $idUser = $_SESSION['id_utilisateur'];
+
+    // Réponses du post, seulement si le post appartient à l'utilisateur connecté
+    $req = $connexionBdd->prepare(
+        "DELETE FROM reponse
+         WHERE ref_post = :id_post
+           AND ref_post IN (SELECT id_post FROM post WHERE ref_utilisateur = :id_utilisateur)"
+    );
+    $req->execute(['id_post' => $idPost, 'id_utilisateur' => $idUser]);
+
+    // Le post lui-même
+    $req = $connexionBdd->prepare("DELETE FROM post WHERE id_post = :id_post AND ref_utilisateur = :id_utilisateur");
+    $req->execute(['id_post' => $idPost, 'id_utilisateur' => $idUser]);
+
+    header("location:mespost.php?supprime=1");
+    exit();
+}
+
 // les postes par id et les réponses que l'utilisateur à répondu
 $sql = "SELECT DISTINCT p.id_post, p.titre, p.date_post, p.categorie_post, p.ref_utilisateur,
         (SELECT COUNT(*) FROM reponse WHERE ref_post = p.id_post) AS nb_reponses
@@ -21,11 +42,10 @@ $req = $connexionBdd->prepare($sql);
 $req->execute(['id' => $_SESSION['id_utilisateur']]);
 $sujets = $req->fetchAll(PDO::FETCH_ASSOC);
 
-
 $sql1 = "SELECT COUNT(id_post) AS nb_posts FROM post WHERE ref_utilisateur = :id_utilisateur";
 $req = $connexionBdd->prepare($sql1);
 $req->execute(['id_utilisateur' => $_SESSION['id_utilisateur']]);
-$sujet = $req->fetch(PDO::FETCH_ASSOC)['nb_posts'];
+$nbSujets = $req->fetch(PDO::FETCH_ASSOC)['nb_posts'];
 
 $sql2 = "SELECT COUNT(r.id_reponse) AS nb_reponses
          FROM reponse r
@@ -33,21 +53,7 @@ $sql2 = "SELECT COUNT(r.id_reponse) AS nb_reponses
          WHERE p.ref_utilisateur = :id_utilisateur";
 $req = $connexionBdd->prepare($sql2);
 $req->execute(['id_utilisateur' => $_SESSION['id_utilisateur']]);
-$reponses = $req->fetch(PDO::FETCH_ASSOC)['nb_reponses'];
-
-
-if (isset($_POST['supprimer_post'], $_POST['id_post'])) {
-    $sql3 = "DELETE FROM post WHERE id_post = :id_post AND ref_utilisateur = :id_utilisateur";
-    $req = $connexionBdd->prepare($sql3);
-    $req->execute([
-        'id_post'        =>  $_POST['id_post'],
-        'id_utilisateur' => $_SESSION['id_utilisateur']
-    ]);
-    header("location:mespost.php?supprime=1");
-    exit();
-}
-
-
+$nbReponses = $req->fetch(PDO::FETCH_ASSOC)['nb_reponses'];
 
 // Catégories pour les filtres
 $categoriesPresentes = array_values(array_unique(array_column($sujets, 'categorie_post')));
@@ -249,18 +255,22 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
 </header>
 
 <main class="container">
+    <?php if (isset($_GET['supprime'])) { ?>
+        <div class="alert alert-success mt-4">Votre sujet a bien été supprimé.</div>
+    <?php } ?>
+
     <!-- Statistiques -->
     <div class="row g-3 stats">
         <div class="col-6 col-md-6">
             <div class="stat">
                 <div class="icon"><i class="bi bi-chat-square-text"></i></div>
-                <div><div class="num"><?= (int)$sujet ?></div><div class="lbl">Sujets publiés</div></div>
+                <div><div class="num"><?= (int)$nbSujets ?></div><div class="lbl">Sujets publiés</div></div>
             </div>
         </div>
         <div class="col-6 col-md-6">
             <div class="stat">
                 <div class="icon"><i class="bi bi-reply"></i></div>
-                <div><div class="num"><?= (int)$reponses ?></div><div class="lbl">Réponses reçues</div></div>
+                <div><div class="num"><?= (int)$nbReponses ?></div><div class="lbl">Réponses reçues</div></div>
             </div>
         </div>
     </div>
@@ -290,31 +300,42 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
 
         <!-- Liste -->
         <div class="d-flex flex-column gap-3" id="liste">
-            <?php foreach ($sujets as $sujet) {
-                $nb = (int)$sujet['nb_reponses']; ?>
-                <a class="sujet"
-                   href="sujet.php?id=<?= (int)$sujet['id_post'] ?>"
-                   data-cat="<?= htmlspecialchars($sujet['categorie_post']) ?>"
-                   data-titre="<?= htmlspecialchars(mb_strtolower($sujet['titre'])) ?>">
-                    <div class="flex-grow-1">
-                        <div class="titre"><?= htmlspecialchars($sujet['titre']) ?></div>
-                        <div class="meta">
-                            <i class="bi bi-calendar3"></i> <?= date('d/m/Y', strtotime($sujet['date_post'])) ?>
-                            <span class="mx-1">·</span>
-                            <span class="badge-cat"><?= htmlspecialchars($sujet['categorie_post']) ?></span>
-                            <?php if ($sujet['ref_utilisateur'] == $_SESSION['id_utilisateur']) { ?>
-                                <span class="badge-cat" style="background:#dcfce7;color:#166534;">Auteur</span>
-                            <?php } else { ?>
-                                <span class="badge-cat" style="background:#fef9c3;color:#854d0e;">Participé</span>
-                            <?php } ?>
+            <?php foreach ($sujets as $s) {
+                $nb = (int)$s['nb_reponses']; ?>
+                <div class="item d-flex align-items-center gap-2"
+                     data-cat="<?= htmlspecialchars($s['categorie_post']) ?>"
+                     data-titre="<?= htmlspecialchars(mb_strtolower($s['titre'])) ?>">
+
+                    <a class="sujet flex-grow-1" href="sujet.php?id=<?= (int)$s['id_post'] ?>">
+                        <div class="flex-grow-1">
+                            <div class="titre"><?= htmlspecialchars($s['titre']) ?></div>
+                            <div class="meta">
+                                <i class="bi bi-calendar3"></i> <?= date('d/m/Y', strtotime($s['date_post'])) ?>
+                                <span class="mx-1">·</span>
+                                <span class="badge-cat"><?= htmlspecialchars($s['categorie_post']) ?></span>
+                                <?php if ($s['ref_utilisateur'] == $_SESSION['id_utilisateur']) { ?>
+                                    <span class="badge-cat" style="background:#dcfce7;color:#166534;">Auteur</span>
+                                <?php } else { ?>
+                                    <span class="badge-cat" style="background:#fef9c3;color:#854d0e;">Participé</span>
+                                <?php } ?>
+                            </div>
                         </div>
-                    </div>
-                    <div class="rep <?= $nb == 0 ? 'vide' : '' ?>">
-                        <div class="n"><?= $nb ?></div>
-                        <div class="t"><?= $nb > 1 ? 'réponses' : 'réponse' ?></div>
-                    </div>
-                    <i class="bi bi-chevron-right arrow"></i>
-                </a>
+                        <div class="rep <?= $nb == 0 ? 'vide' : '' ?>">
+                            <div class="n"><?= $nb ?></div>
+                            <div class="t"><?= $nb > 1 ? 'réponses' : 'réponse' ?></div>
+                        </div>
+                        <i class="bi bi-chevron-right arrow"></i>
+                    </a>
+
+                    <?php if ($s['ref_utilisateur'] == $_SESSION['id_utilisateur']) { ?>
+                        <form method="post" onsubmit="return confirm('Supprimer ce sujet et toutes ses réponses ?')">
+                            <input type="hidden" name="id_post" value="<?= $s['id_post'] ?>">
+                            <button type="submit" name="supprimer_post" class="btn btn-outline-danger" title="Supprimer">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    <?php } ?>
+                </div>
             <?php } ?>
         </div>
 
@@ -334,7 +355,7 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
     // Filtrage instantané (recherche + catégorie) côté navigateur
     const champ = document.getElementById('recherche');
     const filtres = document.querySelectorAll('#filtres .chip');
-    const cartes = document.querySelectorAll('#liste .sujet');
+    const cartes = document.querySelectorAll('#liste .item');
     const aucun = document.getElementById('aucun');
     let categorieActive = '';
 
