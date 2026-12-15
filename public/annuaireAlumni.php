@@ -265,11 +265,20 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                                             echo htmlspecialchars($promA->getAnnee());
                                             ?>
                                         </td>
+                                        <?php if($a->getRefEntreprise() !== null){?>
                                         <td>
                                             <?php $entreprise = $entRep->getEntreprise($a->getRefEntreprise()); ?>
                                             <div class="fw-semibold"><?= htmlspecialchars($entreprise->getNomEntreprise()) ?></div>
                                             <div class="small text-muted"><?= htmlspecialchars($a->getPosteOccupe()) ?></div>
                                         </td>
+                                        <?php }else{ ?>
+                                        <td>
+
+                                            <div class="fw-semibold">Pas d'entreprise renseignée</div>
+                                            <div class="small text-muted"><?= htmlspecialchars($a->getPosteOccupe()) ?></div>
+
+                                        </td>
+                                        <?php } ?>
                                     </tr>
                                 <?php } ?>
                                 </tbody>
