@@ -38,7 +38,7 @@ if(!(isset($_SESSION['id_utilisateur']))){
     $result = $req->fetch(pdo::FETCH_ASSOC);
     $vueStatut=$result['statut_validation'];
 
-    var_dump($vueStatut);
+
 
     // Liste de tous les utilisateurs dont le rôle est "professeur"
     $sql = "SELECT id_utilisateur, nom, prenom FROM v_utilisateurwithrole WHERE role = :role COLLATE utf8mb4_unicode_ci";
