@@ -67,7 +67,7 @@ $sujets = $req->fetchAll(PDO::FETCH_ASSOC);
         <meta charset="utf-8"/>
         <meta content="width=device-width,initial-scale=1" name="viewport"/>
         <title>
-            Campus - Forum
+            LPRS - Forum
         </title>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
@@ -228,7 +228,6 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
         <p>Pose tes questions, partage tes idées et échange avec la communauté.</p>
     </div>
 </header>
-
     <main class="container mt-4">
         <div class="row g-4">
             <aside class="col-lg-3">
@@ -355,7 +354,7 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
             </div>
         </div>
         <div class="container mt-2">
-            © 2026 Campus. Tous droits réservés.
+            © 2026 LPRS. Tous droits réservés.
         </div>
     </footer>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
