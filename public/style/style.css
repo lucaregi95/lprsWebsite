@@ -26,6 +26,7 @@ body{
     font-size:.9rem;
 }
 
+
 .navbar{
     border-bottom:1px solid var(--l);
     padding:.6rem 0;
@@ -667,6 +668,7 @@ textarea.form-event {
 .modal-footer > * {
     margin: 0;
 }
+
 .modal-footer form {
     display: inline-flex;
 }
@@ -1051,10 +1053,7 @@ textarea.form-event {
         padding: 20px 16px;
     }
 }
->>>>>>> f0150d49b5eb266bcbd2703cf97c0df2e0736697
 
-    /* Règle vide : protège la règle suivante du marqueur de conflit Git encore présent plus haut */
-.separateur-conflit {}
 
 /* ===== Accueil : calendrier du mois ===== */
 .calendrier-titre {
@@ -1371,3 +1370,4 @@ a.cal-nav:hover {
     font-size: .78rem;
     color: var(--m);
 }
+

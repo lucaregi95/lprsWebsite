@@ -403,7 +403,7 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
 
                         <?php } ?>
                     </div>
-                            
+
                             <div class="text-end mt-3">
                                 <button type="submit" class="btn btn-primary">
                                     Enregistrer les modifications
