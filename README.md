@@ -60,8 +60,6 @@ Projet réalisé en groupe dans le cadre du BTS SIO (option SLAM).
 lprsWebsite/
 ├── bdd/
 │   ├── bdd.php                 # Connexion PDO à la base
-│   ├── migration_cdc.sql       # Migration pour coller au cahier des charges
-│   └── migrations/             # Migrations datées à appliquer dans l'ordre
 ├── config/
 │   └── mail.php                # Config SMTP (non versionnée, à créer)
 ├── docs/api/                   # Documentation générée par phpDocumentor
@@ -75,7 +73,7 @@ lprsWebsite/
 │   ├── repository/             # Accès à la base (requêtes SQL)
 │   └── traitement/             # Scripts qui traitent les formulaires
 ├── scriptsReferentiels/        # Données de référence (formations)
-├── lprs_test.sql               # Dump de la base
+├── lprs.sql                    # Dump de la base
 └── composer.json
 ```
 
@@ -98,7 +96,7 @@ Le code suit une organisation **Modèle / Repository / Traitement** : les pages 
 
 ### 1. Cloner le dépôt
 
-Dans le dossier de ton serveur web (par exemple `/var/www/html`) :
+Dans le dossier du serveur web (par exemple `/var/www/html`) :
 
 ```bash
 git clone https://github.com/lucaregi95/lprsWebsite.git
@@ -113,13 +111,12 @@ composer install
 
 ### 3. Créer la base de données
 
-1. Dans phpMyAdmin, crée une base (par exemple `lprs`) en `utf8mb4`.
-2. Importe le fichier **`lprs_test.sql`**.
-3. Applique ensuite, dans l'onglet SQL, les fichiers de `bdd/migrations/` dans l'ordre de leur date.
+1. Dans phpMyAdmin, créer une base (par exemple `lprs`) en `utf8mb4`.
+2. Importer le fichier **`lprs.sql`**.
 
 ### 4. Configurer la connexion à la base
 
-Ouvre `bdd/bdd.php` et adapte les identifiants à ta configuration :
+Ouvrir `bdd/bdd.php` et adapter les identifiants à la configuration :
 
 ```php
 private $identifiant = "root";   // utilisateur MySQL
@@ -130,7 +127,7 @@ private $host = "localhost";
 
 ### 5. Configurer l'envoi des mails
 
-Crée le fichier `config/mail.php` (il est dans le `.gitignore`, il ne doit **jamais** être poussé sur Git) :
+Créer le fichier `config/mail.php` (il est dans le `.gitignore`, il ne doit **jamais** être push sur Git) :
 
 ```php
 <?php
@@ -154,7 +151,7 @@ sudo chown -R www-data:www-data public/img/cv
 
 ### 7. Lancer le site
 
-Ouvre dans le navigateur :
+Ouvrir dans le navigateur :
 
 ```
 http://localhost/lprsWebsite/public/accueil.php
@@ -166,28 +163,28 @@ http://localhost/lprsWebsite/public/accueil.php
 
 Comme un gestionnaire ne peut être créé que par un autre gestionnaire, il faut créer le premier à la main :
 
-1. Inscris-toi normalement sur le site.
-2. Dans phpMyAdmin, passe ce compte en administrateur :
+1. S'inscrire normalement sur le site.
+2. Dans phpMyAdmin, passer ce compte en administrateur :
 
 ```sql
 UPDATE utilisateur
 SET statut_validation = 'admin'
-WHERE email = 'ton.adresse@exemple.fr';
+WHERE email = 'votre.adresse@exemple.fr';
 ```
 
-3. Connecte-toi : tu as accès au tableau de bord (`admin.php`) et tu peux créer les autres gestionnaires depuis `gestionnaire.php`.
+3. Se connecter : Accès disponible au tableau de bord (`admin.php`) et possibilité de créer les autres gestionnaires depuis `gestionnaire.php`.
 
 ---
 
 ## Documentation
 
 La documentation technique des classes est générée avec **phpDocumentor** dans `docs/api/`.
-Ouvre `docs/api/index.html` dans un navigateur pour la consulter.
+Ouvir `docs/api/index.html` dans un navigateur pour la consulter.
 
 Pour la régénérer :
 
 ```bash
-phpDocumentor -d src -t docs/api
+phpdoc -d src -t docs/api
 ```
 
 ---
@@ -198,5 +195,5 @@ Projet réalisé en groupe de quatre — BTS SIO SLAM.
 
 - Luca Regi
 - Nassim Kharfouche
-- William
-- Prosper Fajnzyn
+- William Lemaire
+- Prosper Fajnzyn--Courtant

@@ -47,18 +47,7 @@ $personnesSignalement = $connexionBdd->query(
      FROM signalement s
      INNER JOIN utilisateur u ON s.ref_signale = u.id_utilisateur
      GROUP BY u.id_utilisateur, u.nom
-     ORDER BY total DESC"
-)->fetchAll(PDO::FETCH_ASSOC);
-
-$personnesSignalement = $connexionBdd->query(
-        "SELECT u.nom, COUNT(*) AS total, MAX(s.date) AS dernier
-     FROM signalement s
-     INNER JOIN utilisateur u ON s.ref_signale = u.id_utilisateur
-     GROUP BY u.id_utilisateur, u.nom
-     ORDER BY total DESC"
-)->fetchAll(PDO::FETCH_ASSOC);
-
-
+     ORDER BY total DESC" )->fetchAll(PDO::FETCH_ASSOC);
 ?>
 <!DOCTYPE html>
 <html lang="fr">

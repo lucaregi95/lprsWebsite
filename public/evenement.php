@@ -32,6 +32,14 @@ if(!(isset($_SESSION['id_utilisateur']))){
     $result = $req->fetch(pdo::FETCH_ASSOC);
     $vueRole=$result['role'];
 
+    $sql="SELECT statut_validation FROM v_utilisateurwithrole WHERE id_utilisateur=:id";
+    $req = $connexionBdd->prepare($sql);
+    $req->execute([':id'=>$idUser]);
+    $result = $req->fetch(pdo::FETCH_ASSOC);
+    $vueStatut=$result['statut_validation'];
+
+    var_dump($vueStatut);
+
     // Liste de tous les utilisateurs dont le rôle est "professeur"
     $sql = "SELECT id_utilisateur, nom, prenom FROM v_utilisateurwithrole WHERE role = :role COLLATE utf8mb4_unicode_ci";
     $req = $connexionBdd->prepare($sql);
@@ -395,6 +403,8 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                         $estOrga       = $eventUser !== null;
                         $inscrit       = $Yparticipe == 2;
 
+                        $rolePasAutoriser=($vueRole === "gestionnaire" || $vueStatut === "admin");
+
                         $peutSinscrire = (!$complet && !$inscrit && $Yparticipe == null && $vueRole !== "gestionnaire");
                         $peutModifier  = (!$complet && !$inscrit && $estOrga);
                         $peutApercu    = ($complet || $inscrit || $peutSinscrire || $peutModifier);
@@ -483,7 +493,7 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                                         </button>
                                     <?php endif; ?>
 
-                                    <?php if ($peutSinscrire): ?>
+                                    <?php if ($peutSinscrire && !($rolePasAutoriser)): ?>
                                         <form method="POST" action="../src/traitement/newParticipe.php">
                                             <input type="hidden" name="ref_utilisateur" value="<?= $_SESSION['id_utilisateur'] ?>">
                                             <input type="hidden" name="ref_evenement" value="<?= $evenement->getIdEvenement() ?>">
@@ -578,7 +588,7 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                                                 <input type="hidden" name="nbr_places" value="<?= $evenement->getNbrPlaces() ?>">
                                                 <button class="btn btn-outline-danger">Supprimer</button>
                                             </form>
-                                        <?php elseif ($peutSinscrire): ?>
+                                        <?php elseif ($peutSinscrire && !($rolePasAutoriser)): ?>
                                             <form method="POST" action="../src/traitement/newParticipe.php">
                                                 <input type="hidden" name="ref_utilisateur" value="<?=  $_SESSION['id_utilisateur'] ?>">
                                                 <input type="hidden" name="ref_evenement" value="<?=  $evenement->getIdEvenement() ?>">
