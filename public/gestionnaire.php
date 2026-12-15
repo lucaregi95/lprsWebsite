@@ -46,6 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if(isset($gestionnaire)){
 
         $rep = new gestionnaireRepository();
+
         $rep->ajoutGestionnaire($gestionnaire);
         header("location:gestionnaire.php");
         exit;
