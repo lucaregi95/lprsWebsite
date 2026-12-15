@@ -184,7 +184,7 @@ Ouvir `docs/api/index.html` dans un navigateur pour la consulter.
 Pour la régénérer :
 
 ```bash
-phpDocumentor -d src -t docs/api
+phpdoc -d src -t docs/api
 ```
 
 ---
@@ -195,5 +195,5 @@ Projet réalisé en groupe de quatre — BTS SIO SLAM.
 
 - Luca Regi
 - Nassim Kharfouche
-- William
-- Prosper Fajnzyn
+- William Lemaire
+- Prosper Fajnzyn--Courtant
