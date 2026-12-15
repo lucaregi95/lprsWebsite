@@ -264,13 +264,13 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
         <div class="col-6 col-md-6">
             <div class="stat">
                 <div class="icon"><i class="bi bi-chat-square-text"></i></div>
-                <div><div class="num"><?= (int)$nbSujets ?></div><div class="lbl">Sujets publiés</div></div>
+                <div><div class="num"><?= $nbSujets ?></div><div class="lbl">Sujets publiés</div></div>
             </div>
         </div>
         <div class="col-6 col-md-6">
             <div class="stat">
                 <div class="icon"><i class="bi bi-reply"></i></div>
-                <div><div class="num"><?= (int)$nbReponses ?></div><div class="lbl">Réponses reçues</div></div>
+                <div><div class="num"><?= $nbReponses ?></div><div class="lbl">Réponses reçues</div></div>
             </div>
         </div>
     </div>
@@ -300,20 +300,20 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
 
         <!-- Liste -->
         <div class="d-flex flex-column gap-3" id="liste">
-            <?php foreach ($sujets as $s) {
-                $nb = (int)$s['nb_reponses']; ?>
+            <?php foreach ($sujets as $sujet) {
+                $nb = $sujet['nb_reponses']; ?>
                 <div class="item d-flex align-items-center gap-2"
-                     data-cat="<?= htmlspecialchars($s['categorie_post']) ?>"
-                     data-titre="<?= htmlspecialchars(mb_strtolower($s['titre'])) ?>">
+                     data-cat="<?= htmlspecialchars($sujet['categorie_post']) ?>"
+                     data-titre="<?= htmlspecialchars($sujet['titre']) ?>">
 
-                    <a class="sujet flex-grow-1" href="sujet.php?id=<?= (int)$s['id_post'] ?>">
+                    <a class="sujet flex-grow-1" href="sujet.php?id=<?= $sujet['id_post'] ?>">
                         <div class="flex-grow-1">
-                            <div class="titre"><?= htmlspecialchars($s['titre']) ?></div>
+                            <div class="titre"><?= htmlspecialchars($sujet['titre']) ?></div>
                             <div class="meta">
-                                <i class="bi bi-calendar3"></i> <?= date('d/m/Y', strtotime($s['date_post'])) ?>
+                                <i class="bi bi-calendar3"></i> <?= date('d/m/Y', strtotime($sujet['date_post'])) ?>
                                 <span class="mx-1">·</span>
-                                <span class="badge-cat"><?= htmlspecialchars($s['categorie_post']) ?></span>
-                                <?php if ($s['ref_utilisateur'] == $_SESSION['id_utilisateur']) { ?>
+                                <span class="badge-cat"><?= htmlspecialchars($sujet['categorie_post']) ?></span>
+                                <?php if ($sujet['ref_utilisateur'] == $_SESSION['id_utilisateur']) { ?>
                                     <span class="badge-cat" style="background:#dcfce7;color:#166534;">Auteur</span>
                                 <?php } else { ?>
                                     <span class="badge-cat" style="background:#fef9c3;color:#854d0e;">Participé</span>
@@ -327,9 +327,9 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                         <i class="bi bi-chevron-right arrow"></i>
                     </a>
 
-                    <?php if ($s['ref_utilisateur'] == $_SESSION['id_utilisateur']) { ?>
+                    <?php if ($sujet['ref_utilisateur'] == $_SESSION['id_utilisateur']) { ?>
                         <form method="post" onsubmit="return confirm('Supprimer ce sujet et toutes ses réponses ?')">
-                            <input type="hidden" name="id_post" value="<?= $s['id_post'] ?>">
+                            <input type="hidden" name="id_post" value="<?= $sujet['id_post'] ?>">
                             <button type="submit" name="supprimer_post" class="btn btn-outline-danger" title="Supprimer">
                                 <i class="bi bi-trash"></i>
                             </button>
