@@ -32,6 +32,13 @@ if(!(isset($_SESSION['id_utilisateur']))){
     $result = $req->fetch(pdo::FETCH_ASSOC);
     $vueRole=$result['role'];
 
+    $sql="SELECT statut_validation FROM v_utilisateurwithrole WHERE id_utilisateur=:id";
+    $req = $connexionBdd->prepare($sql);
+    $req->execute([':id'=>$idUser]);
+    $result = $req->fetch(pdo::FETCH_ASSOC);
+    $vueStatut=$result['statut_validation'];
+
+
     // Liste de tous les utilisateurs dont le rôle est "professeur"
     $sql = "SELECT id_utilisateur, nom, prenom FROM v_utilisateurwithrole WHERE role = :role COLLATE utf8mb4_unicode_ci";
     $req = $connexionBdd->prepare($sql);
@@ -69,6 +76,7 @@ if(!(isset($_SESSION['id_utilisateur']))){
     $result=$req->fetchColumn();
     $totNb_places=$result;
 
+    $rolePasAutoriser=($vueRole === "gestionnaire" || $vueStatut === "admin");
 
 
 
@@ -81,6 +89,13 @@ if(!(isset($_SESSION['id_utilisateur']))){
         <title>
             LPRS - Évènement
         </title>
+        <style>
+            .form-label.requis::after {
+                content: " *";
+                color: #e04e5c;
+                font-weight: 700;
+            }
+        </style>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
         <link href="style/style.css" rel="stylesheet"/>
@@ -205,7 +220,7 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                     Retrouve tous les évènements de LPRS.
                 </p>
             </div>
-            <?php if ($vueRole !== "gestionnaire"): ?>
+            <?php if (!($rolePasAutoriser)): ?>
                 <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">
                     + Proposer un évènement
                 </button>
@@ -229,12 +244,12 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                         <div class="modal-body">
 
                             <div class="mb-3">
-                                <label class="form-label" for="add-titre">Nom de l'évènement</label>
+                                <label class="form-label requis" for="add-titre">Nom de l'évènement</label>
                                 <input type="text" class="form-event" id="add-titre" name="titre" required>
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label" for="description">Description</label>
+                                <label class="form-label requis" for="description">Description</label>
                                 <textarea class="form-event" id="description" name="description" required></textarea>
                             </div>
 
@@ -242,7 +257,7 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
 
                             <!-- Recherche + carte -->
                             <div class="mb-3">
-                                <label class="form-label" for="recherche">Position exacte</label>
+                                <label class="form-label requis" for="recherche">Position exacte</label>
                                 <div class="input-group mb-2">
                                     <input type="text" id="recherche" class="form-control" placeholder="Tapez une adresse (ex : 10 rue de Rivoli, Paris)">
                                     <button type="button" id="btnRecherche" class="btn btn-outline-primary">Rechercher</button>
@@ -255,18 +270,18 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
 
                             <div class="row g-3">
                                 <div class="col-sm-6">
-                                    <label class="form-label" for="add-places">Nombre de places</label>
+                                    <label class="form-label requis" for="add-places">Nombre de places</label>
                                     <input type="number" min="1" max="350" step="1" class="form-event" id="add-places" name="nbr_places" required>
                                 </div>
                                 <div class="col-sm-6">
-                                    <label class="form-label" for="add-date">Date de l'évènement</label>
+                                    <label class="form-label requis" for="add-date">Date de l'évènement</label>
                                     <input type="date" min="<?= $demain ?>" class="form-event" id="add-date" name="date_evenement" required>
                                 </div>
                             </div>
 
                             <?php if ($vueRole === "etudiant"): ?>
                                 <div class="mb-3">
-                                    <label class="form-label" for="add-prof">Professeur organisateur</label>
+                                    <label class="form-label requis" for="add-prof">Professeur organisateur</label>
                                     <select class="form-event" id="add-prof" name="ref_professeur" required>
                                         <option value="" disabled selected>Choisir un professeur</option>
                                         <?php foreach ($profUtilisateurs as $profUtilisateur): ?>
@@ -309,6 +324,11 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                                     <small class="form-hint">Vous pouvez ajouter des co-organisateurs de profils différents.</small>
                                 </div>
                             <?php endif; ?>
+                            <div class="col-sm-8">
+                                <label class="form-label requis" for="elements_requis">Eléments requis</label>
+                                <textarea class="form-event" id="elements_requis" name="elements_requis" required></textarea>
+                            </div>
+
                         </div>
 
                         <div class="modal-footer">
@@ -382,6 +402,7 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
 
                         $estOrga       = $eventUser !== null;
                         $inscrit       = $Yparticipe == 2;
+
 
                         $peutSinscrire = (!$complet && !$inscrit && $Yparticipe == null && $vueRole !== "gestionnaire");
                         $peutModifier  = (!$complet && !$inscrit && $estOrga);
@@ -471,7 +492,7 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                                         </button>
                                     <?php endif; ?>
 
-                                    <?php if ($peutSinscrire): ?>
+                                    <?php if ($peutSinscrire && !($rolePasAutoriser)): ?>
                                         <form method="POST" action="../src/traitement/newParticipe.php">
                                             <input type="hidden" name="ref_utilisateur" value="<?= $_SESSION['id_utilisateur'] ?>">
                                             <input type="hidden" name="ref_evenement" value="<?= $evenement->getIdEvenement() ?>">
@@ -566,7 +587,7 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                                                 <input type="hidden" name="nbr_places" value="<?= $evenement->getNbrPlaces() ?>">
                                                 <button class="btn btn-outline-danger">Supprimer</button>
                                             </form>
-                                        <?php elseif ($peutSinscrire): ?>
+                                        <?php elseif ($peutSinscrire && !($rolePasAutoriser)): ?>
                                             <form method="POST" action="../src/traitement/newParticipe.php">
                                                 <input type="hidden" name="ref_utilisateur" value="<?=  $_SESSION['id_utilisateur'] ?>">
                                                 <input type="hidden" name="ref_evenement" value="<?=  $evenement->getIdEvenement() ?>">
@@ -604,13 +625,13 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
 
                                         <div class="modal-body">
                                             <div class="mb-3">
-                                                <label class="form-label">Nom de l'évènement</label>
+                                                <label class="form-label requis">Nom de l'évènement</label>
                                                 <input type="text" class="form-event" name="titre"
                                                        value="<?= $evenement->getTitre() ?>" required>
                                             </div>
 
                                             <div class="mb-3">
-                                                <label class="form-label">Description</label>
+                                                <label class="form-label requis">Description</label>
                                                 <textarea class="form-event" name="description" required><?= $evenement->getDescription() ?></textarea>
                                             </div>
 
@@ -646,11 +667,11 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
 
                                             <div class="row g-3">
                                                 <div class="col-sm-6">
-                                                    <label class="form-label">Nombre de places</label>
-                                                    <input type="number" class="form-event" name="nbr_places" min="<?= $nbInscrits ?>" max="350" step="1" value="<?= $evenement->getNbrPlaces() ?>" required>
+                                                    <label class="form-label requis">Nombre de places</label>
+                                                    <input type="number" class="form-event " name="nbr_places" min="<?= $nbInscrits ?>" max="350" step="1" value="<?= $evenement->getNbrPlaces() ?>" required>
                                                 </div>
                                                 <div class="col-sm-6">
-                                                    <label class="form-label">Date de l'évènement</label>
+                                                    <label class="form-label requis">Date de l'évènement</label>
                                                     <input type="date" min="<?= $demain ?>" class="form-event" name="date_evenement" value="<?= $evenement->getDateEvenement() ?>" required>
                                                 </div>
                                             </div>

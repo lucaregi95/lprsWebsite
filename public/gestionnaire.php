@@ -27,6 +27,7 @@ function couleurBackground($statut)
 {
     switch ($statut) {
         case "actif":
+            return "bg-success text-light";
         case "valide":
             return "bg-success text-light";
 
@@ -45,13 +46,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if(isset($gestionnaire)){
 
-        $rep = new gestionnaireRepository();
+        $rep = new GestionnaireRepository();
 
         $rep->ajoutGestionnaire($gestionnaire);
         header("location:gestionnaire.php");
         exit;
     }
-}}
+}
+}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
