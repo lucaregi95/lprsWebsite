@@ -71,17 +71,9 @@ $categoriesPresentes = array_values(array_unique(array_column($sujets, 'categori
         :root { --accent: #1c66ce; --accent-dark: #0e36d8; --accent-soft:#fff1f2; --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb; }
         body { background:#f8fafc; color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
 
-        .navbar { background:#fff; border-bottom:1px solid var(--line); box-shadow:0 1px 8px rgba(0,0,0,.04); }
-        .navbar .logo { height:38px; }
-        .navbar .nav-link { color:var(--ink); font-weight:500; border-radius:8px; padding:.4rem .8rem; }
-        .navbar .nav-link:hover, .navbar .nav-link.active { background:var(--accent-soft); color:var(--accent); }
         .avatar { background:var(--accent); color:#fff; width:36px; height:36px; border-radius:50%;
             display:inline-flex; align-items:center; justify-content:center; font-weight:600; font-size:.8rem; text-transform:uppercase; }
 
-        .hero { background:linear-gradient(135deg, #1d55e1, #12299f); color:#fff; padding:3rem 0; }
-        .hero h1 { font-weight:800; margin:0; }
-        .hero p { opacity:.9; margin:.4rem 0 0; }
-        .hero .eyebrow { text-transform:uppercase; letter-spacing:.12em; font-size:.75rem; opacity:.8; }
         .btn-light-hero { background:#fff; color:var(--accent); border-radius:10px; font-weight:600; border:none; }
         .btn-light-hero:hover { background:var(--accent-soft); color:var(--accent-dark); }
 

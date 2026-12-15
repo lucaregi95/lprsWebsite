@@ -76,7 +76,6 @@ if(!(isset($_SESSION['id_utilisateur']))){
     $result=$req->fetchColumn();
     $totNb_places=$result;
 
-    $rolePasAutoriser=($vueRole === "gestionnaire" || $vueStatut === "admin");
 
 
 
@@ -220,7 +219,7 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                     Retrouve tous les évènements de LPRS.
                 </p>
             </div>
-            <?php if (!($rolePasAutoriser)): ?>
+            <?php if ($vueRole !== "gestionnaire"): ?>
                 <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">
                     + Proposer un évènement
                 </button>
@@ -403,6 +402,7 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                         $estOrga       = $eventUser !== null;
                         $inscrit       = $Yparticipe == 2;
 
+                        $rolePasAutoriser=($vueRole === "gestionnaire" || $vueStatut === "admin");
 
                         $peutSinscrire = (!$complet && !$inscrit && $Yparticipe == null && $vueRole !== "gestionnaire");
                         $peutModifier  = (!$complet && !$inscrit && $estOrga);
