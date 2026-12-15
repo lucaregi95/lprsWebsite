@@ -39,7 +39,6 @@ if(!(isset($_SESSION['id_utilisateur']))){
     $vueStatut=$result['statut_validation'];
 
 
-
     // Liste de tous les utilisateurs dont le rôle est "professeur"
     $sql = "SELECT id_utilisateur, nom, prenom FROM v_utilisateurwithrole WHERE role = :role COLLATE utf8mb4_unicode_ci";
     $req = $connexionBdd->prepare($sql);

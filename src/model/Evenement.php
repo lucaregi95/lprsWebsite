@@ -19,7 +19,7 @@ class Evenement{
      * @param $lieu
      * @param $nbr_places
      */
-    public function __construct($id_evenement, $titre, $description, $lieu, $nbr_places, $date_evenement,$lat,$lng, $type_evenement = '', $elements_requis = null){
+    public function __construct($id_evenement, $titre, $description, $lieu, $nbr_places, $date_evenement,$lat,$lng, $type_evenement, $elements_requis){
         $this->id_evenement = $id_evenement;
         $this->titre = $titre;
         $this->description = $description;

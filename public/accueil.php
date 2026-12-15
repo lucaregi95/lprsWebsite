@@ -348,7 +348,7 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                                     <span class="infobulle">
                                         <?php foreach ($evenementsCalendrier[$jour] as $evenement): ?>
                                             <b><?= $evenement->getTitre() ?></b>
-                                            <em><?= $evenement->getLieu() ?></em>
+                                            <em><?= $evenement->getDescription() ?></em>
                                         <?php endforeach; ?>
                                     </span>
                                 </a>
