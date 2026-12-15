@@ -11,16 +11,16 @@ $bdd = new Bdd();
 $connexionBdd = $bdd->getConnexionBdd();
 
 if (isset($_POST['envoyer'])) {
-    $sujet = trim($_POST['sujet'] ?? '');
-    $message = trim($_POST['message'] ?? '');
+    $sujet = ($_POST['sujet'] ?? '');
+    $message = ($_POST['message'] ?? '');
 
     if ($sujet !== '' && $message !== '') {
         $query = $connexionBdd->prepare(
-            "INSERT INTO contact (ref_utilisateur, sujet, message, date)
-             VALUES (:u, :sujet, :message, NOW())"
+            "INSERT INTO formulaire_contact (ref_utilisateur, sujet, message, date)
+             VALUES (:utilisateur, :sujet, :message, NOW())"
         );
         $query->execute([
-            'u'       => $_SESSION['id_utilisateur'],
+            'utilisateur'       => $_SESSION['id_utilisateur'],
             'sujet'   => $sujet,
             'message' => $message
         ]);
@@ -119,7 +119,7 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
             <?php if ($navConnecte) { ?>
                 <div class="dropdown">
                     <a class="text-decoration-none text-dark d-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">
-                        <span class="avatar"><?= htmlspecialchars(mb_substr($_SESSION['prenom'] ?? '', 0, 1) . mb_substr($_SESSION['nom'] ?? '', 0, 1)) ?></span>
+                        <span class="avatar"><?= htmlspecialchars(($_SESSION['prenom'] ?? '') . mb_substr($_SESSION['nom'] ?? '', 0, 1)) ?></span>
                         <span class="small">
                             <?= htmlspecialchars(($_SESSION['prenom'] ?? '') . ' ' . ($_SESSION['nom'] ?? '')) ?>
                             <?php if ($navLibelleRole !== '') { ?>
