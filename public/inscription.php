@@ -37,6 +37,13 @@ $erreur = $messagesErreur[$_GET['erreur']] ?? '';
     <title>
         LPRS - Inscription
     </title>
+    <style>
+        .requis::after {
+            content: " *";
+            color: #e04e5c;
+            font-weight: 700;
+        }
+    </style>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
     <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
@@ -160,31 +167,31 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
 
                     <form method="POST" action="inscription2.php" autocomplete="off" enctype="multipart/form-data">
                         <div class="mb-3">
-                            <label class="form-label small-t">
+                            <label class="form-label small-t requis">
                                 Prénom
                             </label>
                             <input class="form-control form-control-sm" type="text" value="" name="prenom" id="prenom" required autocomplete="off"/>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label small-t">
+                            <label class="form-label small-t requis">
                                 Nom
                             </label>
                             <input class="form-control form-control-sm" type="text" value="" name="nom" id="nom" autocomplete="off" required/>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label small-t">
+                            <label class="form-label requis small-t">
                                 Adresse e-mail
                             </label>
                             <input class="form-control form-control-sm" type="email" value="" name="email" id="email" autocomplete="off" required/>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label small-t">
+                            <label class="form-label requis small-t">
                                 Mot de passe
                             </label>
                             <input class="form-control form-control-sm" type="password" value="" name="mdp" id="mdp" autocomplete="new-password" required/>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label small-t">
+                            <label class="form-label requis small-t">
                                 Je suis
                             </label>
                             <select class="form-select form-select-sm" id="type" name="type" required>
@@ -204,7 +211,7 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                         </div>
                         <div class="type-grp row g-3 mb-3" data-type="etudiant" hidden="">
                             <div class="col-md-6">
-                                <label class="form-label small-t">
+                                <label class="form-label requis small-t">
                                     Formation
                                 </label>
                                 <select class="form-select form-select-sm" name="ref_formation" id="ref_formation" required>
@@ -219,7 +226,7 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                                 <label class="form-label small-t">
                                     Promotion
                                 </label>
-                                <select class="form-select form-select-sm" name="ref_promotion" id="ref_promotion" required>
+                                <select class="form-select requis form-select-sm" name="ref_promotion" id="ref_promotion" required>
                                     <?php foreach ($promotions as $promotion) {?>
                                         <option value="<?=$promotion->getIdPromotion()?>">
                                             <?=$promotion->getAnnee()?>
@@ -243,10 +250,10 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                                 <input class="form-control form-control-sm" type="text" value="" name="poste_occupe" id="poste_occupe" placeholder="Laisser vide si vous n'êtes pas liés à une entreprise"/>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small-t">
+                                <label class="form-label requis small-t">
                                     Promotion
                                 </label>
-                                <select class="form-select form-select-sm" name="ref_promotion" id="ref_promotion" >
+                                <select class="form-select form-select-sm" name="ref_promotion" id="ref_promotion" required>
                                     <?php foreach ($promotions as $promotion) {?>
                                         <option value="<?=$promotion->getIdPromotion()?>">
                                             <?=$promotion->getAnnee()?>
@@ -265,16 +272,16 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                         </div>
                         <div class="type-grp row g-3 mb-3" data-type="partenaire" hidden="">
                             <div class="col-md-6">
-                                <label class="form-label small-t">
+                                <label class="form-label small-t requis">
                                     Poste occupé
                                 </label>
-                                <input class="form-control form-control-sm" type="text" value="" name="poste_occupe" id="poste_occupe" />
+                                <input class="form-control form-control-sm" type="text" value="" name="poste_occupe" id="poste_occupe" required/>
                             </div>
                             <div class="col-12">
-                                <label class="form-label small-t">
+                                <label class="form-label small-t requis">
                                     Motif d'inscription
                                 </label>
-                                <input class="form-control form-control-sm" type="text" value="" name="motif_inscription" id="motif_inscription"/>
+                                <input class="form-control form-control-sm" type="text" value="" name="motif_inscription" id="motif_inscription" required/>
                             </div>
                         </div>
                         <div class="type-grp row g-3 mb-3" data-type="alumni partenaire" hidden="">
@@ -314,16 +321,16 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                         </div>
                         <div class="type-grp row g-3 mb-3" data-type="professeur" hidden="">
                             <div class="col-md-6">
-                                <label class="form-label small-t">
+                                <label class="form-label requis small-t">
                                     Spécialité
                                 </label>
-                                <input class="form-control form-control-sm" type="text" value="" name="specialite" id="specialite"/>
+                                <input class="form-control form-control-sm" type="text" value="" name="specialite" id="specialite" required/>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small-t">
+                                <label class="form-label requis small-t">
                                     Formation(s) enseignée(s)
                                 </label>
-                                <select id="formations" name="formations[]" multiple placeholder="ex. BTS SIO">
+                                <select id="formations" name="formations[]" multiple placeholder="ex. BTS SIO" required>
                                     <?php foreach ($formations as $formation) {?>
                                         <option value="<?=$formation->getIdFormation()?>">
                                             <?=$formation->getNomFormation()?>

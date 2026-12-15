@@ -60,8 +60,6 @@ Projet réalisé en groupe dans le cadre du BTS SIO (option SLAM).
 lprsWebsite/
 ├── bdd/
 │   ├── bdd.php                 # Connexion PDO à la base
-│   ├── migration_cdc.sql       # Migration pour coller au cahier des charges
-│   └── migrations/             # Migrations datées à appliquer dans l'ordre
 ├── config/
 │   └── mail.php                # Config SMTP (non versionnée, à créer)
 ├── docs/api/                   # Documentation générée par phpDocumentor
@@ -75,7 +73,7 @@ lprsWebsite/
 │   ├── repository/             # Accès à la base (requêtes SQL)
 │   └── traitement/             # Scripts qui traitent les formulaires
 ├── scriptsReferentiels/        # Données de référence (formations)
-├── lprs_test.sql               # Dump de la base
+├── lprs.sql                    # Dump de la base
 └── composer.json
 ```
 
@@ -114,8 +112,7 @@ composer install
 ### 3. Créer la base de données
 
 1. Dans phpMyAdmin, créer une base (par exemple `lprs`) en `utf8mb4`.
-2. Importer le fichier **`lprs_test.sql`**. // donner le vrai nom
-3. Appliquer ensuite, dans l'onglet SQL, les fichiers de `bdd/migrations/` dans l'ordre de leur date.
+2. Importer le fichier **`lprs.sql`**.
 
 ### 4. Configurer la connexion à la base
 
@@ -187,7 +184,7 @@ Ouvir `docs/api/index.html` dans un navigateur pour la consulter.
 Pour la régénérer :
 
 ```bash
-phpDocumentor -d src -t docs/api
+phpdoc -d src -t docs/api
 ```
 
 ---
@@ -198,5 +195,5 @@ Projet réalisé en groupe de quatre — BTS SIO SLAM.
 
 - Luca Regi
 - Nassim Kharfouche
-- William
-- Prosper Fajnzyn
+- William Lemaire
+- Prosper Fajnzyn--Courtant
