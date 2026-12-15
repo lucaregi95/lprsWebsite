@@ -14,7 +14,7 @@ $connexionBdd = $bdd->getConnexionBdd();
 $sql = "SELECT DISTINCT p.id_post, p.titre, p.date_post, p.categorie_post, p.ref_utilisateur,
         (SELECT COUNT(*) FROM reponse WHERE ref_post = p.id_post) AS nb_reponses
         FROM post p
-        LEFT JOIN reponse r ON r.ref_post = p.id_post
+        LEFT  JOIN reponse r ON r.ref_post = p.id_post
         WHERE :id IN (p.ref_utilisateur, r.ref_utilisateur)
         ORDER BY p.date_post DESC";
 $req = $connexionBdd->prepare($sql);
@@ -34,6 +34,20 @@ $sql2 = "SELECT COUNT(r.id_reponse) AS nb_reponses
 $req = $connexionBdd->prepare($sql2);
 $req->execute(['id_utilisateur' => $_SESSION['id_utilisateur']]);
 $reponses = $req->fetch(PDO::FETCH_ASSOC)['nb_reponses'];
+
+
+if (isset($_POST['supprimer_post'], $_POST['id_post'])) {
+    $sql3 = "DELETE FROM post WHERE id_post = :id_post AND ref_utilisateur = :id_utilisateur";
+    $req = $connexionBdd->prepare($sql3);
+    $req->execute([
+        'id_post'        =>  $_POST['id_post'],
+        'id_utilisateur' => $_SESSION['id_utilisateur']
+    ]);
+    header("location:mespost.php?supprime=1");
+    exit();
+}
+
+
 
 // Catégories pour les filtres
 $categoriesPresentes = array_values(array_unique(array_column($sujets, 'categorie_post')));
