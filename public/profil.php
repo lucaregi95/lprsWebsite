@@ -239,38 +239,171 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                                     <input class="form-control form-control-sm" type="text" name="date_inscription" value="<?= $infos->getDateInscription()  ?>"   readonly />
                                 </div>
                             </div>
-                            <h6 class="mt-4">
-                                Mon parcours (étudiant)
-                            </h6>
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label class="form-label small-t" for="classe">Formation</label>
-                                    <input class="form-control form-control-sm" type="text" id="classe"
-                                           value="<?= htmlspecialchars((string) $nomFormation, ENT_QUOTES) ?>" readonly/>
-                                </div>
+                            <?php if($_SESSION["role"] != 'gestionnaire'){ ?>
+                                <h6 class="mt-4">
+                                    Mon profil specialisé (<?=$_SESSION["role"]?>)
+                                </h6>
+                            <?php }
 
-                                <div class="col-md-6">
-                                    <label class="form-label small-t" for="promotion">Promotion</label>
-                                    <input class="form-control form-control-sm" type="text" id="promotion"
-                                           value="<?= htmlspecialchars((string) $nomPromotion, ENT_QUOTES) ?>" readonly/>
-                                </div>
+                            switch($_SESSION["role"]) {
+                            case "alumni":
+                                require_once "../src/model/Promotion.php";
+                                require_once "../src/repository/PromotionRepository.php";
+                                require_once "../src/model/Entreprise.php";
+                                require_once "../src/repository/EntrepriseRepository.php";
+                                $prom=new PromotionRepository();
+                                $promotion=$prom->getPromotion($infos->getRefPromotion());
+                                if ($infos->getRefEntreprise() != null){
+                                    $etpRep=new EntrepriseRepository();
+                                    $entreprise=$etpRep->getEntreprise($infos->getRefEntreprise());
+                                }else{
+                                    $entreprise=null;
+                                }
 
-                                <div class="col-md-6">
+
+                                ?>
+                                <div class="col-12">
+                                    <label class="form-label small-t">
+                                        CV
+                                    </label>
+
                                 </div>
-                                <?php if ($_SESSION['role'] == 'etudiant' || $_SESSION['role'] == 'alumni') { ?>
-                                    <div class="col-12">
-                                        <label class="form-label small-t" for="cv">CV (PDF)</label>
-                                        <?php if (!empty($infos->getCv())) { ?>
-                                            <p class="small-t mb-1">
-                                                CV actuel :
-                                                <a href="img/cv/<?= htmlspecialchars($infos->getCv()) ?>" target="_blank">Voir mon CV</a>
-                                            </p>
-                                        <?php } ?>
-                                        <input class="form-control form-control-sm" type="file" name="cv" id="cv" accept=".pdf,application/pdf"/>
-                                        <div class="form-text">Laisse vide pour conserver ton CV actuel.</div>
-                                    </div>
-                                <?php } ?>
+                                <div class="col-md-6">
+                                    <label class="form-label small-t" for="classe">Promotion</label>
+                                    <input class="form-control form-control-sm" type="text" id="ref_promotion" value="<?= $promotion->getAnnee() ?>" readonly/>
+
+                                </div>
+                                <?php if(isset($entreprise)){?>
+                                <div class="col-md-6">
+                                    <label class="form-label small-t" for="classe">Entreprise</label>
+                                    <input class="form-control form-control-sm" type="text" id="ref_entreprise" value="<?= $entreprise->getNomEntreprise() ?>" readonly/>
+
+                                </div>
+                            <?php }else{?>
+                                <div class="col-md-6">
+                                    <label class="form-label small-t" for="classe">Entreprise</label>
+                                    <input class="form-control form-control-sm" type="text" id="ref_entreprise" value="Pas d'entreprise" readonly/>
+
+                                </div>
+                            <?php }
+                                break;
+                            case "professeur":
+                            require_once "../src/model/ProfesseurFormation.php";
+                            require_once "../src/repository/ProfesseurFormationRepository.php";
+                            require_once "../src/model/Formation.php";
+                            require_once "../src/repository/FormationRepository.php";
+                            $repProfForm=new ProfesseurFormationRepository();
+                            $repFormation=new FormationRepository();
+                            $pf=$repProfForm->getFormationsByProfesseur($_POST["id"]);
+                            if($pf!=null){
+                                $idFormations=array();
+                                foreach($pf as $pf2) {
+                                    $idFormations[]=$pf2->getRefFormation();
+                                }
+                                ?>
+                                <div class="col-md-6">
+                                    <label class="form-label small-t" for="classe">Formation(s)</label>
+                                    <?php foreach ($idFormations as $idFormation) {?>
+                                        <input class="form-control form-control-sm" type="text" id="formation" value="<?= $repFormation->getFormation($idFormation)->getNomFormation() ?>" readonly/>
+                                    <?php }?>
+                                </div>
+                            <?php }else{ ?>
+                                <div class="col-md-6">
+                                    <label class="form-label small-t" for="formation">Formation(s)</label>
+                                    <input class="form-control form-control-sm" type="text" id="formation"
+                                           readonly placeholder="Pas de formation"/>
+                                </div><?php } ?>
+                            <div class="col-md-6">
+                                <label class="form-label small-t" for="specialite">Spécialité</label>
+                                <input class="form-control form-control-sm" type="text" id="specialite"
+                                       value="<?= htmlspecialchars((string) $infos->getSpecialite(), ENT_QUOTES) ?>" placeholder="Pas de spécialité"/>
                             </div>
+
+
+                        </div>
+                        <?php break; ?>
+
+                        <?php case "etudiant":
+                            require_once "../src/model/Formation.php";
+                            require_once "../src/repository/FormationRepository.php";
+                            require_once "../src/model/Promotion.php";
+                            require_once "../src/repository/PromotionRepository.php";
+                            $repForm=new FormationRepository();
+                            $repProm=new PromotionRepository();
+                            $promotion=$repProm->getPromotion($infos->getRefPromotion());
+                            $formation=$repForm->getFormation($infos->getRefFormation());
+                            ?>
+                            <div class="col-12">
+                                <?php if (!empty($infos->getCv())) { ?>
+                                    <p class="small-t mb-1">
+                                        CV actuel :
+                                        <a href="img/cv/<?= htmlspecialchars($infos->getCv()) ?>" target="_blank">Voir le CV</a>
+                                    </p>
+                                <?php }else{?>
+                                    <p class="small-t mb-1">
+                                        Pas de CV renseigné
+
+                                    </p>
+                                <?php }?>
+
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small-t" for="ref_promotion">Promotion</label>
+                                <input class="form-control form-control-sm" type="text" id="ref_promotion" value="<?= $promotion->getAnnee() ?>" readonly/>
+
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small-t" for="ref_formation">Formation</label>
+                                <input class="form-control form-control-sm" type="text" id="ref_formation" value="<?= $formation->getNomFormation() ?>" readonly/>
+
+                            </div>
+
+
+                            <?php break; case "partenaire":
+                            require_once "../src/model/Entreprise.php";
+                            require_once "../src/repository/EntrepriseRepository.php";
+                            if ($infos->getRefEntreprise() != null){
+                                $etpRep=new EntrepriseRepository();
+                                $entreprise=$etpRep->getEntreprise($infos->getRefEntreprise());
+                            }else{
+                                $entreprise=null;
+                            }?>
+                            <div class="col-md-6">
+                                <label class="form-label small-t" for="poste_occupe">Poste occupé</label>
+                                <input class="form-control form-control-sm" type="text" id="poste_occupe" value="<?= $infos->getPosteOccupe() ?>" readonly/>
+
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small-t" for="poste_occupe">Motif d'inscription</label>
+                                <input class="form-control form-control-sm" type="text" id="poste_occupe" value="<?= $infos->getMotifInscription() ?>" readonly/>
+
+                            </div>
+                            <?php if(isset($entreprise)){?>
+                            <div class="col-md-6">
+                                <label class="form-label small-t" for="ref_entreprise">Entreprise</label>
+                                <input class="form-control form-control-sm" type="text" id="ref_entreprise" value="<?= $entreprise->getNomEntreprise() ?>" readonly/>
+
+                            </div>
+                        <?php }else{?>
+                            <div class="col-md-6">
+                                <label class="form-label small-t" for="ref_entreprise">Entreprise</label>
+                                <input class="form-control form-control-sm" type="text" id="ref_entreprise" value="Pas d'entreprise" readonly/>
+
+                            </div>
+                        <?php }
+                            break;
+
+
+                        case "gestionnaire":
+                            break;?>
+
+                        <?php default:
+                            break;?>
+
+
+                        <?php } ?>
+                    </div>
+                            
                             <div class="text-end mt-3">
                                 <button type="submit" class="btn btn-primary">
                                     Enregistrer les modifications
