@@ -707,7 +707,7 @@ if(!(isset($_SESSION['id_utilisateur']))){
             </div>
         </div>
         <div class="container mt-2">
-            © 2026 Campus. Tous droits réservés.
+            © 2026 LPRS. Tous droits réservés.
         </div>
     </footer>
 

@@ -312,7 +312,7 @@ $erreur = $messagesErreur[$_GET['erreur']] ?? '';
         </div>
     </div>
     <div class="container mt-2">
-        © 2026 Campus. Tous droits réservés.
+        © 2026 LPRS. Tous droits réservés.
     </div>
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
