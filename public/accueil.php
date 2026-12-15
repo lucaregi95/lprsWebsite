@@ -160,8 +160,14 @@ if ($navEstAdmin) { $navLibelleRole = 'Administrateur'; }
                     <?php } else { ?>
                         <li class="nav-item">
                             <a class="nav-link" href="annuaireAlumni.php">Annuaire</a>
+
                         </li>
-                    <?php } ?>
+                        <?php if($_SESSION["role"] == "alumni" || $_SESSION["role"] == "partenaire") { ?>
+                        <li class="nav-item">
+                            <a class="nav-link" href="entreprise.php">Entreprise</a>
+
+                        </li>
+                    <?php }} ?>
 
                     <?php if ($navPeutAdmin) { ?>
                         <li class="nav-item dropdown">
